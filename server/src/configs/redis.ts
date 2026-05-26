@@ -1,6 +1,7 @@
 import Redis from 'ioredis'
+import ENV from '@/configs/ENV'
 
-const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379'
+const redisUrl = ENV.REDIS_URL
 
 export const redisConnection = new Redis(redisUrl, {
   maxRetriesPerRequest: null,
