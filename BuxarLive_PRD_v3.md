@@ -1,5 +1,6 @@
 # 📋 BuxarLive — Product Requirements Document (PRD)
 > Version 3.1 | Full Production App | Bihar ke Buxar ka #1 News Platform
+> **📐 Design System → Read `design.md` for all UI/UX specs (colors, typography, components, layouts, animations)**
 
 ---
 
@@ -25,6 +26,7 @@
 19. [Deployment](#19-deployment)
 20. [Timeline](#20-timeline)
 21. [Environment Variables](#21-environment-variables)
+22. [Design Reference](#22-design-reference)
 
 ---
 
@@ -68,6 +70,9 @@ Buxar zile ka pehla AI-powered local news platform jahan log news padhne ke saat
 ---
 
 ## 2. 🏗️ Tech Stack
+
+> 🎨 **All design tokens, component specs, screen layouts, and animations are defined in [`design.md`](./design.md).**
+> Every UI decision below must be implemented using the design system from `design.md` — do not invent colors, spacing, shadows, or component styles.
 
 ### Mobile App
 ```
@@ -943,6 +948,9 @@ DELETE /api/admin/polls/:id             → Delete poll
 ---
 
 ## 6. 📱 Mobile App Screens
+
+> 🎨 **Every screen below has a detailed spec in [`design.md`](./design.md) (Section 9 — Screen Layouts).**
+> This includes pixel-level layouts, component placement, spacing, colors, and behavior. Implement exactly as specced — do not improvise layouts.
 
 ### Auth Flow
 ```
@@ -2292,5 +2300,43 @@ District:  Buxar, Bihar, India (PIN: 802101)
 
 ---
 
+---
+
+## 22. 📐 Design Reference
+
+> **⚠️ CRITICAL: This PRD must be read together with [`design.md`](./design.md).**
+> The PRD defines *what* to build; `design.md` defines *how it looks and behaves*.
+
+### What `design.md` Contains
+
+| Section | Content |
+|---------|---------|
+| 1. Brand Identity | Logo, taglines, tone of voice |
+| 2. Color Palette | All color tokens — primary, neutral, semantic, badge rarity, dark mode |
+| 3. Typography | Font stack, type scale (H1–Caption), NativeWind classes |
+| 4. Spacing & Grid | 4px base unit, padding tokens, grid system |
+| 5. Shadows & Elevation | 4-level shadow system with Tailwind classes |
+| 6. Border Radius | 6px–full pill radius tokens |
+| 7. Iconography | Icon set, style guide, key icon map |
+| 8. Component Library | **12 components** with exact specs (buttons, cards, banners, inputs, sheets, loaders, etc.) |
+| 9. Screen Layouts | **8 screens** with pixel-level wireframes (Home, Detail, Profile, Wallet, Refer, etc.) |
+| 10. Navigation Architecture | Full stack navigator tree + deep link routes |
+| 11. Micro-interactions | 9 animations (like, coin toast, badge modal, shimmer, streak fire, etc.) |
+| 12. Dark Mode | Complete color mapping, image dimming |
+| 13. Design Assets | Asset checklist + Cloudinary transform presets |
+
+### Implementation Rules
+
+1. **All colors must use tokens from `design.md` Section 2** — never hardcode raw hex values
+2. **All components must match `design.md` Section 8 specs** — spacing, radius, shadow, typography
+3. **All screen layouts must match `design.md` Section 9 wireframes** — do not rearrange or improvise
+4. **All animations must match `design.md` Section 11** — durations, easings, haptics
+5. **Dark mode must use `design.md` Section 12 mapping** — every screen must support it
+6. **When in doubt, consult `design.md` first** — it is the single source of truth for UI/UX
+
+---
+
 *BuxarLive PRD v3.1 — Last updated May 2026*
 *"Buxar ki Dhadkan, Har Khabar Apna"*
+
+**Companion document: [`design.md`](./design.md)**
