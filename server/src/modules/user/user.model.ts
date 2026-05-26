@@ -55,7 +55,7 @@ UserSchema.pre('save', function (this: IUser, next: () => void) {
   next()
 } as any)
 
-UserSchema.index({ 'referral.code': 1 }); UserSchema.index({ email: 1 }); UserSchema.index({ points: -1 })
+UserSchema.index({ points: -1 })
 
 const User: Model<IUser> = mongoose.model<IUser>('User', UserSchema)
 export default User

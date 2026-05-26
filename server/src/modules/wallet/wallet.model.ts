@@ -1,4 +1,4 @@
-import mongoose, { type Document, type Model, Schema } from 'mongoose'
+import mongoose, { type Document, Schema } from 'mongoose'
 
 export interface IWithdrawal extends Document {
   userId: mongoose.Types.ObjectId; amount: number; coins: number; upi: string; name: string

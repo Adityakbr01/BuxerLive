@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "bun --watch src/server.ts",
     "type-check": "tsc --noEmit",
+    "test": "bun test src/_tests",
+    "test:watch": "bun test --watch src/_tests",
     "clean": "rm -rf dist",
     "build": "bun run clean && bunx tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "prestart": "bun run build",
