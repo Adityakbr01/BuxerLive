@@ -66,7 +66,6 @@ Buxar zile ka pehla AI-powered local news platform jahan log news padhne ke saat
 | D7 Retention | 35% |
 | Referrals per User | 2.5 |
 | News Published/Day | 30+ |
-
 ---
 
 ## 2. 🏗️ Tech Stack
