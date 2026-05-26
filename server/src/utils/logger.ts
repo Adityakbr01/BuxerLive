@@ -27,7 +27,7 @@ const levelColorize = winston.format.colorize({ level: true })
 
 // 🎯 CLEAN FORMAT
 const devFormat = winston.format.printf(
-  (info) => {
+  (info: winston.Logform.TransformableInfo) => {
     const { level, message, timestamp, service, env, requestId, module, stack, ...meta } = info
     const metaKeys = Object.keys(meta)
     

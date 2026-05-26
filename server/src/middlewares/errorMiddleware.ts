@@ -1,12 +1,20 @@
-import { env } from '@/configs/ENV'
+import env from '@/configs/ENV'
 import { logger } from '@/utils/logger'
-import { resolveError } from '@/utils/resolveError' //remove this dependency
 import type { NextFunction, Request, Response } from 'express'
 
 /**
  * 🚨 Global Error Handler
  * Consistently handles all types of errors (ApiError, Zod, Mongo, Razorpay, etc.)
  */
+const resolveError = (err: unknown) => {
+  const error = err as Record<string, unknown> | undefined
+  return {
+    statusCode: (error?.statusCode as number) || 500,
+    message: err instanceof Error ? err.message : 'Something went wrong',
+    errors: (error?.errors as { field?: string; message: string }[]) || [],
+  }
+}
+
 export const errorHandler = (
   err: unknown,
   req: Request & { requestId?: string },
@@ -42,7 +50,8 @@ export const errorHandler = (
     ...(env.NODE_ENV === 'development' && {
       stack: err instanceof Error ? err.stack : 'No stack trace available',
       detail:
-        (err as Record<string, unknown>)?.error || (err as Record<string, unknown>)?.message,
+        (err as Record<string, unknown>)?.error ||
+        (err as Record<string, unknown>)?.message,
     }),
   })
 }
