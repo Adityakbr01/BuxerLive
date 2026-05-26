@@ -1,5 +1,5 @@
 # 📋 BuxarLive — Product Requirements Document (PRD)
-> Version 3.0 | Full Production App | Bihar ke Buxar ka #1 News Platform
+> Version 3.1 | Full Production App | Bihar ke Buxar ka #1 News Platform
 
 ---
 
@@ -71,16 +71,16 @@ Buxar zile ka pehla AI-powered local news platform jahan log news padhne ke saat
 
 ### Mobile App
 ```
-React Native + Expo SDK 51
+React Native + Expo SDK 56
 ├── expo-router              → Navigation
-├── nativewind               → TailwindCSS styling
+├── nativewind + tailwindcss → TailwindCSS styling (v4)
 ├── zustand                  → State management
-├── react-query              → Server state + caching
+├── @tanstack/react-query    → Server state + caching
 ├── axios                    → HTTP client
 ├── expo-auth-session        → Google OAuth
 ├── expo-notifications       → Push notifications
 ├── expo-image               → Optimized images
-├── shopify/flash-list       → Fast lists
+├── @shopify/flash-list      → Fast lists
 ├── react-native-mmkv        → Local storage
 ├── moti                     → Animations
 ├── expo-av                  → Audio playback (TTS news)
@@ -89,17 +89,51 @@ React Native + Expo SDK 51
 ├── expo-clipboard           → Copy referral code
 ├── expo-linear-gradient     → UI gradients
 ├── react-native-reanimated  → Gesture animations
-└── @gorhom/bottom-sheet     → Bottom sheet modals
+├── @gorhom/bottom-sheet     → Bottom sheet modals
+└── socket.io-client         → Real-time (live blog)
+```
+
+### Mobile App — Module Architecture
+```
+src/
+├── app/                      ← Expo Router pages
+├── modules/
+│   ├── auth/                 ← Auth module
+│   │   ├── components/       → Reusable UI pieces
+│   │   ├── form/             → Form components & validation
+│   │   ├── screens/          → Screen-level components
+│   │   ├── hooks/            → Custom hooks
+│   │   ├── styles/           → Module-specific styles
+│   │   └── utils/            → Helpers & types
+│   ├── news/                 ← News module
+│   │   ├── components/       → News card, banner, etc.
+│   │   ├── form/             → Search form, filters
+│   │   ├── screens/          → Feed, detail, search screens
+│   │   ├── hooks/            → useNews, useFeed, etc.
+│   │   ├── styles/           → News-specific styles
+│   │   └── utils/            → Formatters, helpers
+│   ├── wallet/               ← Wallet / coins module
+│   ├── badges/               ← Badges module
+│   ├── referral/             ← Refer & Earn module
+│   ├── comments/             ← Comments module
+│   ├── citizen/              ← Citizen journalism module
+│   ├── polls/                ← Polls module
+│   └── notifications/        ← Notifications module
+├── components/               ← Shared UI components
+├── config/                   ← App config
+├── constants/                ← Constants, theme
+├── lib/                      ← API client, utilities
+└── utils/                    ← Global helpers
 ```
 
 ### Backend
 ```
-Node.js + Express.js
+Node.js + Express.js (Bun runtime)
 ├── passport                 → Auth middleware
 ├── passport-google-oauth20  → Google strategy
 ├── jsonwebtoken             → JWT tokens
 ├── mongoose                 → MongoDB ODM
-├── redis (Upstash)          → Caching + sessions
+├── ioredis (Upstash)        → Caching + sessions
 ├── socket.io                → Real-time (live blog, comments)
 ├── node-cron                → Scheduled jobs
 ├── multer + cloudinary      → Media upload
@@ -107,10 +141,47 @@ Node.js + Express.js
 ├── helmet + cors            → Security
 ├── winston                  → Logging
 ├── express-rate-limit       → Rate limiting
-├── joi                      → Request validation
+├── joi / zod                → Request validation
 ├── node-cache               → In-memory cache (L1)
 ├── firebase-admin           → FCM push notifications
-└── @sentry/node             → Error monitoring
+├── @sentry/node             → Error monitoring
+└── zod                      → Env validation
+```
+
+### Backend — Module Architecture
+```
+src/
+├── app.ts                    ← Express app setup
+├── server.ts                 ← Entry point
+├── configs/                  ← Env, DB, Redis configs
+├── constants/                ← App constants
+├── types/                    ← Shared TypeScript types
+├── lib/                      ← Shared utilities
+├── middlewares/              ← Auth, error handler, rate-limit
+├── routes/                   ← Top-level route aggregator
+├── modules/
+│   ├── auth/                 ← Auth module
+│   │   ├── auth.router.ts    → Route definitions
+│   │   ├── auth.controller.ts→ Request handlers
+│   │   ├── auth.service.ts   → Business logic
+│   │   └── auth.dao.ts       → Data access (DB queries)
+│   ├── news/                 ← News module
+│   │   ├── news.router.ts
+│   │   ├── news.controller.ts
+│   │   ├── news.service.ts
+│   │   └── news.dao.ts
+│   ├── user/                 ← User module
+│   ├── wallet/               ← Wallet / coins
+│   ├── badges/               ← Badges system
+│   ├── referral/             ← Refer & Earn
+│   ├── comments/             ← Comments
+│   ├── polls/                ← Polls
+│   ├── citizen/              ← Citizen journalism
+│   ├── notifications/        ← FCM push
+│   ├── search/               ← Search
+│   ├── reporters/            ← Reporter profiles
+│   └── analytics/            ← Admin analytics
+└── jobs/                     ← Cron jobs (scheduler)
 ```
 
 ### Database
@@ -2221,5 +2292,5 @@ District:  Buxar, Bihar, India (PIN: 802101)
 
 ---
 
-*BuxarLive PRD v3.0 — Last updated May 2026*
+*BuxarLive PRD v3.1 — Last updated May 2026*
 *"Buxar ki Dhadkan, Har Khabar Apna"*
