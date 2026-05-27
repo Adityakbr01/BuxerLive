@@ -43,10 +43,8 @@ const envSchema = zod.object({
   FIREBASE_CLIENT_EMAIL: zod.string().optional(),
   FIREBASE_PRIVATE_KEY: zod.string().optional(),
 
-  // Google OAuth
+  // Google OAuth (native mobile — webIdToken verification)
   GOOGLE_CLIENT_ID: zod.string().optional(),
-  GOOGLE_CLIENT_SECRET: zod.string().optional(),
-  GOOGLE_CALLBACK_URL: zod.string().optional(),
 
   // GitHub OAuth
   GITHUB_CLIENT_ID: zod.string().optional(),

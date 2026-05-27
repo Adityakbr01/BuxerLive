@@ -1,41 +1,54 @@
-function createStorage() {
-  const map = new Map<string, string>()
-  const canUseLocalStorage = typeof window !== 'undefined' && window.localStorage != null
+import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
-  return {
-    set(key: string, value: string) {
-      if (canUseLocalStorage) try { localStorage.setItem(key, value); return } catch {}
-      map.set(key, value)
-    },
-    getString(key: string) {
-      if (canUseLocalStorage) try { return localStorage.getItem(key) } catch {}
-      return map.get(key)
-    },
-    remove(key: string) {
-      if (canUseLocalStorage) try { localStorage.removeItem(key); return } catch {}
-      map.delete(key)
-    },
-  }
+const isWeb = Platform.OS === "web";
+
+export const storage = {
+  async set(key: string, value: string) {
+    if (isWeb) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {}
+    } else {
+      await SecureStore.setItemAsync(key, value);
+    }
+  },
+  async getString(key: string) {
+    if (isWeb) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    } else {
+      return await SecureStore.getItemAsync(key);
+    }
+  },
+  async remove(key: string) {
+    if (isWeb) {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    } else {
+      await SecureStore.deleteItemAsync(key);
+    }
+  },
+};
+
+export async function getToken() {
+  return await storage.getString("token");
 }
 
-const storage = createStorage()
-
-export function getToken() {
-  return storage.getString('token')
+export async function getRefreshToken() {
+  return await storage.getString("refreshToken");
 }
 
-export function getRefreshToken() {
-  return storage.getString('refreshToken')
+export async function setTokens(token: string, refreshToken: string) {
+  await storage.set("token", token);
+  await storage.set("refreshToken", refreshToken);
 }
 
-export function setTokens(token: string, refreshToken: string) {
-  storage.set('token', token)
-  storage.set('refreshToken', refreshToken)
+export async function clearTokens() {
+  await storage.remove("token");
+  await storage.remove("refreshToken");
 }
-
-export function clearTokens() {
-  storage.remove('token')
-  storage.remove('refreshToken')
-}
-
-export { storage }

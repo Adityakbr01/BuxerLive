@@ -1,53 +1,75 @@
-import { useState } from 'react'
-import * as WebBrowser from 'expo-web-browser'
-import * as Google from 'expo-auth-session/providers/google'
-import { Platform } from 'react-native'
-import api from '@/lib/api'
-import { useAuthStore } from '@/store/authStore'
+import { useState } from "react";
 
-WebBrowser.maybeCompleteAuthSession()
+import {
+  GoogleSignin,
+  statusCodes,
+  isSuccessResponse,
+} from "@react-native-google-signin/google-signin";
+
+import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
+
+GoogleSignin.configure({
+  webClientId:
+    "434314904979-e0ov06827ffru4cmvidt4ni78q5fd7mo.apps.googleusercontent.com",
+  offlineAccess: false,
+});
 
 export function useGoogleSignIn() {
-  const login = useAuthStore((s) => s.login)
-  const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const login = useAuthStore((s) => s.login);
 
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  })
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   async function signIn() {
-    if (Platform.OS === 'web') {
-      window.location.href = `${api.defaults.baseURL}/auth/google`
-      return
-    }
+    setIsLoggingIn(true);
 
-    // If the request isn't ready, let the user know it is preparing
-    if (!request) {
-      console.warn('Google sign-in is initializing, please try again in a moment.')
-      return
-    }
-
-    setIsLoggingIn(true)
     try {
-      const result = await promptAsync()
-      if (result.type !== 'success' || !result.authentication?.accessToken) {
-        throw new Error('Google sign in cancelled')
+      await GoogleSignin.hasPlayServices({
+        showPlayServicesUpdateDialog: true,
+      });
+
+      const response = await GoogleSignin.signIn();
+
+      console.log("Google Sign-In response:", response);
+
+      // FIXED
+      if (!isSuccessResponse(response)) {
+        throw new Error("Google Sign-In failed");
       }
 
-      const { data: res } = await api.post('/auth/google/mobile', {
-        accessToken: result.authentication.accessToken,
-      })
+      const idToken = response.data.idToken;
 
-      const { user, token, refreshToken } = res.data ?? res
-      login(token, refreshToken, user)
-    } catch (err) {
-      console.error('Google sign in error:', err)
+      if (!idToken) {
+        throw new Error("No idToken returned");
+      }
+
+      const { data: res } = await api.post("/auth/google/mobile", { idToken });
+
+      const { user, token, refreshToken } = res.data ?? res;
+
+      await login(token, refreshToken, user);
+    } catch (err: any) {
+      if (err.code === statusCodes.SIGN_IN_CANCELLED) {
+        return;
+      }
+
+      if (err.code === statusCodes.IN_PROGRESS) {
+        return;
+      }
+
+      if (err.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        console.error("Google Play Services not available");
+        return;
+      }
+
+      console.error("Google sign in error:", err);
     } finally {
-      setIsLoggingIn(false)
+      setIsLoggingIn(false);
     }
   }
 
-  return { signIn, isLoading: isLoggingIn, isReady: !!request }
+  return {
+    signIn,
+    isLoading: isLoggingIn,
+  };
 }
