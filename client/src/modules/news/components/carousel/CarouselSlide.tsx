@@ -1,64 +1,96 @@
-import { View, Text, Image, StyleSheet } from 'react-native'
+import React from 'react';
+import { View, Text, Image, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useTheme } from '@/lib/theme';
+import { spacing, fontSize, radius } from '@/constants/tokens';
 
-interface Props {
-  image: string
-  title: string
-  category: string
+interface CarouselSlideProps {
+  image: string;
+  title: string;
+  category: string;
 }
 
-export default function CarouselSlide({ image, title, category }: Props) {
+export default function CarouselSlide({ image, title, category }: CarouselSlideProps) {
+  const theme = useTheme();
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { borderColor: theme.border }]}>
+      {/* Article Image */}
       <Image source={{ uri: image }} style={styles.image} />
-      <View style={styles.overlay}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{category}</Text>
+
+
+
+      {/* Smooth Dark Gradient Overlay */}
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.9)']}
+        locations={[0, 0.4, 1.0]}
+        style={styles.gradientOverlay}
+      >
+        <View style={styles.content}>
+          {/* Category Tag */}
+          <View style={[styles.categoryBadge, { backgroundColor: theme.primary }]}>
+            <Text style={styles.categoryText}>{category}</Text>
+          </View>
+          
+          {/* News Title */}
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
         </View>
-        <Text style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
-      </View>
+      </LinearGradient>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     overflow: 'hidden',
+    borderWidth: 1,
   },
   image: {
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
   },
-  overlay: {
+  gradientOverlay: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: 16,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    height: '75%', // covers enough space for large text gradients
+    justifyContent: 'flex-end',
+    padding: spacing[4],
   },
-  badge: {
+  content: {
+    gap: spacing[2],
+  },
+  categoryBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#208AEF',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-    marginBottom: 6,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: radius.sm,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 1,
+    elevation: 2,
   },
-  badgeText: {
+  categoryText: {
     color: '#FFFFFF',
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '800',
     textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '800',
     lineHeight: 22,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
-})
+});

@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  Image,
   RefreshControl,
   StyleSheet,
 } from "react-native";
@@ -14,39 +15,68 @@ import { useTheme } from "@/lib/theme";
 import TopNewsCarousel from "../components/TopNewsCarousel";
 import NewsCard from "../components/NewsCard";
 import CategoryChips from "../components/CategoryChips";
-import { MOCK_BREAKING, MOCK_TRENDING, MOCK_NEWS } from "../utils/mockData";
+import FeedHeader from "../components/FeedHeader";
+import BreakingMarquee from "../components/BreakingMarquee";
+import PollCard from "../components/PollCard";
+import HomeSkeleton from "../components/HomeSkeleton";
+import { MOCK_BREAKING, MOCK_TRENDING, MOCK_NEWS, MOCK_POLLS } from "../utils/mockData";
 import type { NewsCategory } from "../utils/types";
-import { fontSize, spacing, radius } from "@/constants/tokens";
+import { createStyles } from "../styles/homeFeed.styles";
+import { LinearGradient } from "expo-linear-gradient";
+import { fontSize, spacing, radius, colors } from "@/constants/tokens";
 
 export default function HomeFeedScreen() {
   const theme = useTheme();
+  const styles = createStyles(theme);
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [selectedCategory, setSelectedCategory] = useState<NewsCategory | null>(
-    null,
-  );
+  
+  const [selectedCategory, setSelectedCategory] = useState<NewsCategory | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isCategoryLoading, setIsCategoryLoading] = useState(false);
 
   const filtered = selectedCategory
     ? MOCK_NEWS.filter((n) => n.category === selectedCategory)
     : MOCK_NEWS;
+
+  const handleCategorySelect = (category: NewsCategory | null) => {
+    setIsCategoryLoading(true);
+    setSelectedCategory(category);
+    // Simulate minor network/loading latency for premium visual shimmer feedback
+    setTimeout(() => {
+      setIsCategoryLoading(false);
+    }, 450);
+  };
 
   const handleRefresh = useCallback(async () => {
     if (isRefreshing) return;
     setIsRefreshing(true);
     try {
       await queryClient.invalidateQueries({ queryKey: ["news"] });
-      await new Promise((r) => setTimeout(r, 800));
+      await new Promise((r) => setTimeout(r, 1000));
     } finally {
       setIsRefreshing(false);
     }
   }, [isRefreshing, queryClient]);
 
   return (
-    <SafeScreen edges={["left", "right"]}>
-      <View style={localStyles.scrollView}>
+    <SafeScreen edges={["top", "left", "right"]}>
+      {/* 1. Sticky Brand Header */}
+      <FeedHeader
+        notificationCount={3}
+        onSearchPress={() => router.push("/search" as any)}
+        onNotificationsPress={() => router.push("/notifications" as any)}
+      />
+
+      {/* 2. Scrolling Breaking News Ticker */}
+      <BreakingMarquee
+        items={MOCK_BREAKING}
+        onPressItem={(slug) => router.push(`/news/${slug}` as any)}
+      />
+
+      <View style={localStyles.container}>
         <ScrollView
-          style={localStyles.scrollView}
+          style={localStyles.container}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -56,94 +86,95 @@ export default function HomeFeedScreen() {
             />
           }
         >
+          {/* Featured Hero Carousel Banner */}
           <TopNewsCarousel />
 
-          {/* Breaking News */}
-          <View style={{ marginBottom: spacing[6] }}>
-            <View style={localStyles.sectionHeader}>
-              <Text style={[localStyles.sectionTitle, { color: theme.text }]}>
-                Breaking News
-              </Text>
+          {/* 3. Trending Today Section */}
+          <View style={{ marginBottom: spacing[5] }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>🔥 Trending Today</Text>
+              <TouchableOpacity onPress={() => router.push("/news/trending" as any)}>
+                <Text style={styles.sectionLink}>See all</Text>
+              </TouchableOpacity>
             </View>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingLeft: spacing[4],
-                paddingRight: spacing[4],
-              }}
+              contentContainerStyle={styles.trendingScroll}
             >
-              {MOCK_BREAKING.map((item) => (
+              {MOCK_TRENDING.slice(0, 5).map((item, index) => (
                 <TouchableOpacity
                   key={item._id}
-                  style={localStyles.breakingCard}
+                  style={styles.trendingCard}
                   onPress={() => router.push(`/news/${item.slug}` as any)}
                 >
-                  <Text style={localStyles.breakingLabel}>BREAKING</Text>
-                  <Text style={localStyles.breakingTitle} numberOfLines={3}>
-                    {item.title}
-                  </Text>
+                  {/* Rank circle with metallic gradients */}
+                  {index < 3 ? (
+                    <LinearGradient
+                      colors={
+                        index === 0
+                          ? ['#FFDF00', '#FFA500'] // Gold
+                          : index === 1
+                          ? ['#F0F0F0', '#B0B0B0'] // Silver
+                          : ['#D2691E', '#8B4513'] // Bronze
+                      }
+                      style={styles.trendingRankBadge}
+                    >
+                      <Text style={styles.trendingRankText}>{index + 1}</Text>
+                    </LinearGradient>
+                  ) : (
+                    <View style={[styles.trendingRankBadge, { backgroundColor: theme.primary }]}>
+                      <Text style={styles.trendingRankText}>{index + 1}</Text>
+                    </View>
+                  )}
+
+                  {/* Tiny Thumbnail */}
+                  {item.featuredImage?.url && (
+                    <Image source={{ uri: item.featuredImage.url }} style={styles.trendingImage} />
+                  )}
+
+                  {/* Card text content */}
+                  <View style={styles.trendingContent}>
+                    <Text style={[styles.trendingCardCategory, { color: theme.primary }]}>
+                      {item.category}
+                    </Text>
+                    <Text
+                      style={[styles.trendingCardTitle, { color: theme.text }]}
+                      numberOfLines={2}
+                    >
+                      {item.titleHindi || item.title}
+                    </Text>
+                    <Text style={[styles.trendingCardViews, { color: theme.neutral500 }]}>
+                      👁 {item.views ? item.views.toLocaleString("en-IN") : "1.2k"} views
+                    </Text>
+                  </View>
                 </TouchableOpacity>
               ))}
             </ScrollView>
           </View>
 
-          {/* Trending Now */}
-          <View style={{ marginBottom: spacing[6] }}>
-            <View style={localStyles.sectionHeader}>
-              <Text style={[localStyles.sectionTitle, { color: theme.text }]}>
-                Trending Now
-              </Text>
-              <Text style={[localStyles.sectionLink, { color: theme.primary }]}>
-                See all
-              </Text>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingLeft: spacing[4],
-                paddingRight: spacing[4],
-              }}
-            >
-              {MOCK_TRENDING.map((item) => (
-                <TouchableOpacity
-                  key={item._id}
-                  style={[
-                    localStyles.trendingChip,
-                    {
-                      backgroundColor: theme.bgCard,
-                      borderColor: theme.border,
-                    },
-                  ]}
-                  onPress={() => router.push(`/news/${item.slug}` as any)}
-                >
-                  <Text
-                    style={[
-                      localStyles.trendingText,
-                      { color: theme.textSecondary },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {item.title}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-
-          {/* Categories */}
+          {/* 4. Horizontal Category Chips */}
           <CategoryChips
             selected={selectedCategory}
-            onSelect={setSelectedCategory}
+            onSelect={handleCategorySelect}
           />
 
-          {/* News List */}
-          <View style={{ paddingBottom: 24 }}>
-            {filtered.map((item) => (
-              <NewsCard key={item._id} item={item as any} />
-            ))}
-          </View>
+          {/* 5. Vertical News Feed Stream */}
+          {isCategoryLoading ? (
+            <HomeSkeleton />
+          ) : (
+            <View style={{ paddingBottom: 24 }}>
+              {filtered.map((item, idx) => (
+                <React.Fragment key={item._id}>
+                  <NewsCard item={item} />
+                  {/* Interspersed Poll widget */}
+                  {idx === 1 && MOCK_POLLS[0] && (
+                    <PollCard poll={MOCK_POLLS[0]} />
+                  )}
+                </React.Fragment>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </View>
     </SafeScreen>
@@ -151,53 +182,7 @@ export default function HomeFeedScreen() {
 }
 
 const localStyles = StyleSheet.create({
-  scrollView: {
+  container: {
     flex: 1,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing[4],
-    marginBottom: spacing[3],
-  },
-  sectionTitle: {
-    fontSize: fontSize.h4,
-    fontWeight: "700",
-  },
-  sectionLink: {
-    fontSize: fontSize.bodySm,
-    fontWeight: "600",
-  },
-  breakingCard: {
-    backgroundColor: "#E53935",
-    borderRadius: radius.md,
-    padding: spacing[3],
-    marginRight: spacing[3],
-    width: 280,
-  },
-  breakingLabel: {
-    color: "#FFFFFF",
-    fontSize: fontSize.tiny,
-    fontWeight: "700",
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  breakingTitle: {
-    color: "#FFFFFF",
-    fontSize: fontSize.body,
-    fontWeight: "600",
-    marginTop: spacing[1],
-  },
-  trendingChip: {
-    borderRadius: radius.full,
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    marginRight: spacing[2],
-    borderWidth: 1,
-  },
-  trendingText: {
-    fontSize: fontSize.bodySm,
-    fontWeight: "500",
   },
 });

@@ -19,6 +19,13 @@ export default function TabLayout() {
         tabBarLabelStyle: {
           fontSize: fontSize.caption,
           fontWeight: "600",
+          marginTop: 2,
+        },
+        tabBarIconStyle: {
+          marginTop: Platform.OS === "android" ? 4 : 0,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 4,
         },
         tabBarStyle: {
           backgroundColor: theme.bgCard,
@@ -29,6 +36,9 @@ export default function TabLayout() {
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.06,
           shadowRadius: 8,
+          height: Platform.OS === "android" ? 60 : 85,
+          paddingBottom: Platform.OS === "android" ? 8 : 20,
+          paddingTop: 6,
         },
       }}
     >
