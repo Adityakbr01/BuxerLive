@@ -10,6 +10,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeade
 router.post('/google/mobile', authLimiter, authController.googleMobile)
 router.post('/refresh', authLimiter, authController.refresh)
 router.get('/me', authMiddleware, authController.me)
+router.put('/profile', authMiddleware, authController.updateProfileHandler)
 router.post('/logout', authMiddleware, authController.logout)
 router.delete('/account', authMiddleware, authController.deleteAccount)
 

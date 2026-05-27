@@ -1,5 +1,15 @@
+import crypto from 'crypto'
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '@/utils/jwt'
-import { findUserByGoogleId, createUser, findUserById, updateLastLogin } from './auth.dao'
+import { ApiError } from '@/utils/ApiError'
+import {
+  findUserByGoogleId, createUser, findUserById, findUserByIdWithHash,
+  updateLastLogin, updateRefreshTokenHash, clearRefreshTokenHash,
+  updateUserProfile,
+} from './auth.dao'
+
+function hashToken(token: string) {
+  return crypto.createHash('sha256').update(token).digest('hex')
+}
 
 export async function handleGoogleLogin(profile: { id: string; displayName: string; email?: string; photo?: string }) {
   let user = await findUserByGoogleId(profile.id)
@@ -21,19 +31,31 @@ export async function handleGoogleLogin(profile: { id: string; displayName: stri
   const token = signAccessToken(payload)
   const refreshToken = signRefreshToken({ userId: String(user._id) })
 
+  await updateRefreshTokenHash(String(user._id), hashToken(refreshToken))
+
   return { user, token, refreshToken }
 }
 
 export async function refreshTokens(refreshToken: string) {
   const decoded = verifyRefreshToken(refreshToken)
-  const user = await findUserById(decoded.userId)
+  const user = await findUserByIdWithHash(decoded.userId)
   if (!user) {
-    throw new Error('User not found')
+    throw new ApiError({ statusCode: 404, message: 'User not found' })
+  }
+
+  const storedHash = user.refreshTokenHash
+  const incomingHash = hashToken(refreshToken)
+
+  if (!storedHash || storedHash !== incomingHash) {
+    await clearRefreshTokenHash(String(user._id))
+    throw new ApiError({ statusCode: 401, message: 'Refresh token reused or invalid — please login again' })
   }
 
   const payload = { userId: String(user._id), email: user.email, role: user.role }
   const newToken = signAccessToken(payload)
   const newRefreshToken = signRefreshToken({ userId: String(user._id) })
+
+  await updateRefreshTokenHash(String(user._id), hashToken(newRefreshToken))
 
   return { token: newToken, refreshToken: newRefreshToken }
 }
@@ -41,7 +63,15 @@ export async function refreshTokens(refreshToken: string) {
 export async function getProfile(userId: string) {
   const user = await findUserById(userId)
   if (!user) {
-    throw new Error('User not found')
+    throw new ApiError({ statusCode: 404, message: 'User not found' })
+  }
+  return user
+}
+
+export async function updateProfile(userId: string, data: Record<string, unknown>) {
+  const user = await updateUserProfile(userId, data)
+  if (!user) {
+    throw new ApiError({ statusCode: 404, message: 'User not found' })
   }
   return user
 }

@@ -15,6 +15,7 @@ export interface IUser extends Document {
   referral: { code?: string; referredBy?: mongoose.Types.ObjectId; referredUsers: mongoose.Types.ObjectId[]; totalReferrals: number; totalEarned: number }
   wallet: { coins: number; withdrawn: number; pending: number }
   fcmToken?: string
+  refreshTokenHash?: string
   notificationPreferences: { breaking: boolean; local: boolean; dailyDigest: boolean; weeklyRecap: boolean; badgeEarned: boolean; referralBonus: boolean }
   isActive: boolean; isBanned: boolean; banReason?: string; lastLogin?: Date; joinedAt: Date
 }
@@ -41,6 +42,7 @@ const UserSchema = new Schema<IUser>(
     referral: { code: { type: String, unique: true, sparse: true }, referredBy: { type: Schema.Types.ObjectId, ref: 'User' }, referredUsers: [{ type: Schema.Types.ObjectId, ref: 'User' }], totalReferrals: { type: Number, default: 0 }, totalEarned: { type: Number, default: 0 } },
     wallet: { coins: { type: Number, default: 0 }, withdrawn: { type: Number, default: 0 }, pending: { type: Number, default: 0 } },
     fcmToken: String,
+    refreshTokenHash: { type: String, select: false },
     notificationPreferences: { breaking: { type: Boolean, default: true }, local: { type: Boolean, default: true }, dailyDigest: { type: Boolean, default: true }, weeklyRecap: { type: Boolean, default: true }, badgeEarned: { type: Boolean, default: true }, referralBonus: { type: Boolean, default: true } },
     isActive: { type: Boolean, default: true }, isBanned: { type: Boolean, default: false },
     banReason: String, lastLogin: Date, joinedAt: { type: Date, default: Date.now },

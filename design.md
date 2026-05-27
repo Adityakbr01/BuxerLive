@@ -1138,7 +1138,7 @@ export const motion = {
 // Detect system preference
 const colorScheme = useColorScheme(); // 'light' | 'dark'
 
-// Manual override stored in Zustand + MMKV
+// Manual override stored in Zustand
 const { theme, setTheme } = useThemeStore();
 const activeTheme = theme === 'system' ? colorScheme : theme;
 ```

@@ -4,7 +4,7 @@ import { asyncHandler } from '@/middlewares/asyncHandler'
 import { ApiResponse } from '@/utils/ApiResponse'
 import { ApiError } from '@/utils/ApiError'
 import ENV from '@/configs/ENV'
-import { handleGoogleLogin, refreshTokens, getProfile } from './auth.service'
+import { handleGoogleLogin, refreshTokens, getProfile, updateProfile } from './auth.service'
 import { deleteUserAccount } from './auth.dao'
 
 const googleClient = new OAuth2Client(ENV.GOOGLE_CLIENT_ID)
@@ -51,6 +51,11 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
 export const me = asyncHandler(async (req: Request, res: Response) => {
   const user = await getProfile((req as any).user.userId)
   return ApiResponse.success(res, { data: user })
+})
+
+export const updateProfileHandler = asyncHandler(async (req: Request, res: Response) => {
+  const user = await updateProfile((req as any).user.userId, req.body)
+  return ApiResponse.success(res, { data: user, message: 'Profile updated' })
 })
 
 export const logout = asyncHandler(async (_req: Request, res: Response) => {

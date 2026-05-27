@@ -81,11 +81,11 @@ React Native + Expo SDK 56
 ├── zustand                  → State management
 ├── @tanstack/react-query    → Server state + caching
 ├── axios                    → HTTP client
-├── expo-auth-session        → Google OAuth
+├── @react-native-google-signin/google-signin → Google OAuth
 ├── expo-notifications       → Push notifications
 ├── expo-image               → Optimized images
 ├── @shopify/flash-list      → Fast lists
-├── react-native-mmkv        → Local storage
+├── expo secure storage        → Local storage
 ├── moti                     → Animations
 ├── expo-av                  → Audio playback (TTS news)
 ├── expo-speech              → Text-to-speech
@@ -1741,19 +1741,18 @@ const PremiumSchema = new mongoose.Schema({
 ### Offline Strategy
 ```javascript
 // Cache last 50 articles for offline reading
-// Uses react-native-mmkv (fast, synchronous)
+// Uses expo-secure-store
 
 // mobile/services/offline.service.ts
-import { MMKV } from 'react-native-mmkv';
-const storage = new MMKV();
+import { storage } from '@/lib/storage';
 
-export const cacheNewsForOffline = (newsList: News[]) => {
-  storage.set('offline_news', JSON.stringify(newsList.slice(0, 50)));
-  storage.set('offline_cached_at', Date.now().toString());
+export const cacheNewsForOffline = async (newsList: News[]) => {
+  await storage.set('offline_news', JSON.stringify(newsList.slice(0, 50)));
+  await storage.set('offline_cached_at', Date.now().toString());
 };
 
-export const getOfflineNews = (): News[] => {
-  const data = storage.getString('offline_news');
+export const getOfflineNews = async (): Promise<News[]> => {
+  const data = await storage.getString('offline_news');
   return data ? JSON.parse(data) : [];
 };
 

@@ -29,6 +29,24 @@ export function useProfileQuery() {
   })
 }
 
+export function useUpdateProfileMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (profileData: Record<string, unknown>) => {
+      const { data } = await api.put('/auth/profile', profileData)
+      return data.data ?? data
+    },
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(['profile'], updatedUser)
+      const store = useAuthStore.getState()
+      if (store.user) {
+        store.setUser({ ...store.user, ...updatedUser })
+      }
+    },
+  })
+}
+
 export function useLogoutMutation() {
   const logout = useAuthStore((s) => s.logout)
   const queryClient = useQueryClient()

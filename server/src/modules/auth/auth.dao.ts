@@ -13,10 +13,33 @@ export async function findUserById(id: string) {
   return User.findById(id).select('-googleId')
 }
 
+export async function findUserByIdWithHash(id: string) {
+  return User.findById(id).select('-googleId +refreshTokenHash')
+}
+
 export async function updateLastLogin(id: string) {
   return User.findByIdAndUpdate(id, { lastLogin: new Date() }, { new: true })
 }
 
+export async function updateRefreshTokenHash(id: string, hash: string) {
+  return User.findByIdAndUpdate(id, { refreshTokenHash: hash }, { new: true })
+}
+
+export async function clearRefreshTokenHash(id: string) {
+  return User.findByIdAndUpdate(id, { $unset: { refreshTokenHash: '' } }, { new: true })
+}
+
 export async function deleteUserAccount(id: string) {
   return User.findByIdAndUpdate(id, { isActive: false, isBanned: true }, { new: true })
+}
+
+export async function updateUserProfile(id: string, data: Partial<IUser>) {
+  const allowed = ['name', 'username', 'bio', 'phone', 'location', 'preferredCategories', 'preferredLanguage', 'avatar']
+  const update: Record<string, unknown> = {}
+  for (const key of allowed) {
+    if (key in data) {
+      (update as any)[key] = (data as any)[key]
+    }
+  }
+  return User.findByIdAndUpdate(id, update, { new: true }).select('-googleId -refreshTokenHash')
 }
