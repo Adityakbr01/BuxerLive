@@ -10,7 +10,7 @@ export const createStyles = (theme: Theme) =>
     },
     container: {
       paddingHorizontal: spacing[4],
-      paddingTop: 60,
+      paddingTop: spacing[4],
       paddingBottom: 40,
     },
     avatarSection: {

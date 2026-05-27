@@ -1,23 +1,28 @@
-import { useCallback } from 'react'
-import { useRouter, usePathname } from 'expo-router'
-import { useAuthStore } from '@/store/authStore'
+import { useCallback } from "react";
+import { useRouter, usePathname } from "expo-router";
+import { useAuthStore } from "@/store/authStore";
+
+// Set this to true to bypass authentication during development
+const DEV_AUTH_BYPASS = true;
 
 export function useAuthNavigation() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { isAuthenticated, isLoading } = useAuthStore()
+  const router = useRouter();
+  const pathname = usePathname();
+  const { isAuthenticated: storeIsAuthenticated, isLoading } = useAuthStore();
+
+  const isAuthenticated = DEV_AUTH_BYPASS || storeIsAuthenticated;
 
   const redirect = useCallback(() => {
-    if (isLoading) return
+    if (isLoading) return;
 
-    const inAuthGroup = pathname.startsWith('/(auth)') || pathname === '/login'
+    const inAuthGroup = pathname.startsWith("/(auth)") || pathname === "/login";
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/login' as any)
+      router.replace("/(auth)/login" as any);
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(tabs)' as any)
+      router.replace("/(tabs)" as any);
     }
-  }, [isAuthenticated, isLoading, pathname, router])
+  }, [isAuthenticated, isLoading, pathname, router]);
 
-  return { isAuthenticated, isLoading, redirect }
+  return { isAuthenticated, isLoading, redirect };
 }

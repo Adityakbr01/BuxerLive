@@ -1,25 +1,31 @@
-import { View, useWindowDimensions } from 'react-native'
-import Carousel from 'react-native-reanimated-carousel'
-import { Pagination } from 'react-native-reanimated-carousel'
-import { useSharedValue } from 'react-native-reanimated'
-import { useTheme } from '@/lib/theme'
-import CarouselSlide from './carousel/CarouselSlide'
-import { MOCK_BANNERS } from '../utils/mockData'
-import { spacing, radius } from '@/constants/tokens'
+import { View, useWindowDimensions } from "react-native";
+import Carousel from "react-native-reanimated-carousel";
+import { Pagination } from "react-native-reanimated-carousel";
+import { useSharedValue } from "react-native-reanimated";
+import { useTheme } from "@/lib/theme";
+import CarouselSlide from "./carousel/CarouselSlide";
+import { MOCK_BANNERS } from "../utils/mockData";
+import { spacing, radius } from "@/constants/tokens";
 
-const MAX_WIDTH = 800
+const MAX_WIDTH = 800;
 
 export default function TopNewsCarousel() {
-  const { width: windowWidth } = useWindowDimensions()
-  const progressValue = useSharedValue(0)
-  const theme = useTheme()
+  const { width: windowWidth } = useWindowDimensions();
+  const progressValue = useSharedValue(0);
+  const theme = useTheme();
 
-  const carouselWidth = Math.min(windowWidth - spacing[4] * 2, MAX_WIDTH)
-  const isSmallScreen = windowWidth < 600
-  const carouselHeight = isSmallScreen ? 180 : carouselWidth * 0.48
+  const carouselWidth = Math.min(windowWidth - spacing[4] * 2, MAX_WIDTH);
+  const isSmallScreen = windowWidth < 600;
+  const carouselHeight = isSmallScreen ? 210 : carouselWidth * 0.48;
 
   return (
-    <View style={{ alignItems: 'center', marginBottom: spacing[4] }}>
+    <View
+      style={{
+        alignItems: "center",
+        marginBottom: spacing[4],
+        marginTop: spacing[12],
+      }}
+    >
       <View style={{ width: carouselWidth }}>
         <Carousel
           width={carouselWidth}
@@ -34,7 +40,7 @@ export default function TopNewsCarousel() {
             parallaxScrollingOffset: isSmallScreen ? 25 : 10,
           }}
           onProgressChange={(_, absoluteProgress) => {
-            progressValue.value = absoluteProgress
+            progressValue.value = absoluteProgress;
           }}
           renderItem={({ item }) => (
             <CarouselSlide
@@ -60,10 +66,10 @@ export default function TopNewsCarousel() {
             height: 8,
             borderRadius: 4,
             backgroundColor: theme.primary,
-            overflow: 'hidden',
+            overflow: "hidden",
           }}
         />
       </View>
     </View>
-  )
+  );
 }

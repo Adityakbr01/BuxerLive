@@ -1,21 +1,25 @@
-import { useEffect } from 'react'
-import { Stack } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { QueryClientProvider } from '@tanstack/react-query'
-import { queryClient } from '@/lib/queryClient'
-import { ThemeProvider } from '@/lib/theme'
-import { useAuthStore } from '@/store/authStore'
-import { useAuthNavigation } from '@/modules/auth/hooks/useAuth'
+import { useEffect } from "react";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
+import { ThemeProvider } from "@/lib/theme";
+import { useAuthStore } from "@/store/authStore";
+import { useAuthNavigation } from "@/modules/auth/hooks/useAuth";
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
-  const hydrate = useAuthStore((s) => s.hydrate)
-  const { redirect } = useAuthNavigation()
+  const hydrate = useAuthStore((s) => s.hydrate);
+  const { redirect } = useAuthNavigation();
 
-  useEffect(() => { hydrate() }, [])
-  useEffect(() => { redirect() }, [redirect])
+  useEffect(() => {
+    hydrate();
+  }, []);
+  useEffect(() => {
+    redirect();
+  }, [redirect]);
 
-  return <>{children}</>
+  return <>{children}</>;
 }
 
 export default function RootLayout() {
@@ -33,5 +37,5 @@ export default function RootLayout() {
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
-  )
+  );
 }
