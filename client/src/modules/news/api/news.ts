@@ -9,7 +9,14 @@ export function useNewsFeedQuery() {
     queryKey: ['news', 'feed'],
     queryFn: async ({ pageParam = 1 }) => {
       const { data } = await api.get(`${BASE}?page=${pageParam}&limit=10`)
-      return data.data as PaginatedResponse<NewsItem>
+      const res = data.data
+      return {
+        items: res.data || [],
+        total: res.meta?.total || 0,
+        page: res.meta?.page || 1,
+        limit: res.meta?.limit || 10,
+        totalPages: res.meta?.totalPages || 1,
+      } as PaginatedResponse<NewsItem>
     },
   })
 }
@@ -41,11 +48,19 @@ export function useNewsByCategoryQuery(category: NewsCategory | null) {
     queryKey: ['news', 'category', category],
     queryFn: async () => {
       const { data } = await api.get(`${BASE}/category/${category}`)
-      return data.data as PaginatedResponse<NewsItem>
+      const res = data.data
+      return {
+        items: res.data || [],
+        total: res.meta?.total || 0,
+        page: res.meta?.page || 1,
+        limit: res.meta?.limit || 20,
+        totalPages: res.meta?.totalPages || 1,
+      } as PaginatedResponse<NewsItem>
     },
     enabled: !!category,
   })
 }
+
 
 export function useNewsBySlugQuery(slug: string) {
   return useQuery({
@@ -116,3 +131,15 @@ export function useShareNewsMutation() {
     },
   })
 }
+
+export function useFeaturedNewsQuery() {
+  return useQuery({
+    queryKey: ['news', 'featured'],
+    queryFn: async () => {
+      const { data } = await api.get(`${BASE}/featured`)
+      return (data.data ?? data) as NewsItem[]
+    },
+    staleTime: 60_000,
+  })
+}
+

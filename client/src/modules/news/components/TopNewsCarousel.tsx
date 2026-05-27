@@ -1,10 +1,11 @@
-import { View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions, ActivityIndicator, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
 import Carousel from "react-native-reanimated-carousel";
 import { Pagination } from "react-native-reanimated-carousel";
 import { useSharedValue } from "react-native-reanimated";
 import { useTheme } from "@/lib/theme";
 import CarouselSlide from "./carousel/CarouselSlide";
-import { MOCK_BANNERS } from "../utils/mockData";
+import { useFeaturedNewsQuery } from "../api/news";
 import { spacing, radius } from "@/constants/tokens";
 
 const MAX_WIDTH = 800;
@@ -13,24 +14,53 @@ export default function TopNewsCarousel() {
   const { width: windowWidth } = useWindowDimensions();
   const progressValue = useSharedValue(0);
   const theme = useTheme();
+  const router = useRouter();
+
+  const { data: featuredNews, isLoading } = useFeaturedNewsQuery();
+
+  if (featuredNews) {
+    console.log("💎 [CLIENT VERIFICATION] TopNewsCarousel - Banners received from Server:", featuredNews.map(item => ({ id: item._id, title: item.title, titleHindi: item.titleHindi })));
+  }
 
   const carouselWidth = Math.min(windowWidth - spacing[4] * 2, MAX_WIDTH);
   const isSmallScreen = windowWidth < 600;
   const carouselHeight = isSmallScreen ? 210 : carouselWidth * 0.48;
+
+  if (isLoading) {
+    return (
+      <View
+        style={{
+          width: carouselWidth,
+          height: carouselHeight,
+          justifyContent: "center",
+          alignItems: "center",
+          alignSelf: "center",
+          marginBottom: spacing[4],
+          marginTop: spacing[4],
+        }}
+      >
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  if (!featuredNews || featuredNews.length === 0) {
+    return null;
+  }
 
   return (
     <View
       style={{
         alignItems: "center",
         marginBottom: spacing[4],
-        marginTop: spacing[12],
+        marginTop: spacing[4],
       }}
     >
       <View style={{ width: carouselWidth }}>
         <Carousel
           width={carouselWidth}
           height={carouselHeight}
-          data={MOCK_BANNERS}
+          data={featuredNews}
           autoPlay
           loop
           autoPlayInterval={3500}
@@ -43,17 +73,23 @@ export default function TopNewsCarousel() {
             progressValue.value = absoluteProgress;
           }}
           renderItem={({ item }) => (
-            <CarouselSlide
-              image={item.image}
-              title={item.titleHindi}
-              category={item.category}
-            />
+            <TouchableOpacity
+              activeOpacity={0.9}
+              style={{ flex: 1 }}
+              onPress={() => router.push(`/news/${item.slug}` as any)}
+            >
+              <CarouselSlide
+                image={item.featuredImage?.url || ""}
+                title={item.titleHindi || item.title}
+                category={item.category}
+              />
+            </TouchableOpacity>
           )}
         />
 
         <Pagination.Basic
           progress={progressValue}
-          data={MOCK_BANNERS}
+          data={featuredNews}
           containerStyle={{ gap: 4, marginTop: 10 }}
           dotStyle={{
             width: 8,
@@ -73,3 +109,4 @@ export default function TopNewsCarousel() {
     </View>
   );
 }
+

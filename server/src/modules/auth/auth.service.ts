@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '@/utils/jwt'
 import { ApiError } from '@/utils/ApiError'
+import User from '@/modules/user/user.model'
 import {
   findUserByGoogleId, createUser, findUserById, findUserByIdWithHash,
   updateLastLogin, updateRefreshTokenHash, clearRefreshTokenHash,
@@ -74,4 +75,33 @@ export async function updateProfile(userId: string, data: Record<string, unknown
     throw new ApiError({ statusCode: 404, message: 'User not found' })
   }
   return user
+}
+
+export async function handleTestLogin(role: 'user' | 'admin' | 'superadmin') {
+  const googleId = `test-${role}-id`
+  const email = `${role}@buxarlive.com`
+  const name = `Test ${role.charAt(0).toUpperCase() + role.slice(1)}`
+
+  let user = await User.findOne({ googleId })
+
+  if (!user) {
+    user = await User.create({
+      googleId,
+      email,
+      name,
+      role,
+      isVerified: true,
+      joinedAt: new Date(),
+    })
+  }
+
+  await updateLastLogin(String(user._id))
+
+  const payload = { userId: String(user._id), email: user.email, role: user.role }
+  const token = signAccessToken(payload)
+  const refreshToken = signRefreshToken({ userId: String(user._id) })
+
+  await updateRefreshTokenHash(String(user._id), hashToken(refreshToken))
+
+  return { user, token, refreshToken }
 }

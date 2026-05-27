@@ -3,7 +3,7 @@ import { useRouter, usePathname } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
 
 // Set this to true to bypass authentication during development
-const DEV_AUTH_BYPASS = true;
+const DEV_AUTH_BYPASS = false;
 
 export function useAuthNavigation() {
   const router = useRouter();

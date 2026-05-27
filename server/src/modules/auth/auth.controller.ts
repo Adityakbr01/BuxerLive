@@ -4,7 +4,7 @@ import { asyncHandler } from '@/middlewares/asyncHandler'
 import { ApiResponse } from '@/utils/ApiResponse'
 import { ApiError } from '@/utils/ApiError'
 import ENV from '@/configs/ENV'
-import { handleGoogleLogin, refreshTokens, getProfile, updateProfile } from './auth.service'
+import { handleGoogleLogin, refreshTokens, getProfile, updateProfile, handleTestLogin } from './auth.service'
 import { deleteUserAccount } from './auth.dao'
 
 const googleClient = new OAuth2Client(ENV.GOOGLE_CLIENT_ID)
@@ -65,4 +65,16 @@ export const logout = asyncHandler(async (_req: Request, res: Response) => {
 export const deleteAccount = asyncHandler(async (req: Request, res: Response) => {
   await deleteUserAccount((req as any).user.userId)
   return ApiResponse.success(res, { message: 'Account deleted' })
+})
+
+export const testLogin = asyncHandler(async (req: Request, res: Response) => {
+  const { role } = req.body
+  if (!role || !['user', 'admin', 'superadmin'].includes(role)) {
+    throw new ApiError({ statusCode: 400, message: 'Invalid role' })
+  }
+
+  const result = await handleTestLogin(role)
+  return ApiResponse.success(res, {
+    data: { user: result.user, token: result.token, refreshToken: result.refreshToken },
+  })
 })

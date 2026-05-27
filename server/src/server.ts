@@ -2,6 +2,9 @@ import app from '@/app'
 import ENV from './configs/ENV'
 import mongoose from 'mongoose'
 import { logger } from '@/utils/logger'
+import { seedBadges } from '@/modules/badges/badges.service'
+import { seedNewsAndPolls } from '@/configs/seedData'
+import '@/jobs/scheduler'
 
 const LOCAL_URI = 'mongodb://127.0.0.1:27017/BuxerLive'
 
@@ -24,7 +27,14 @@ async function main() {
     logger.info('Connected to local MongoDB')
   }
 
+  // Seed badge catalog
+  await seedBadges()
+
+  // Seed news and polls catalog
+  await seedNewsAndPolls()
+
   app.listen(ENV.PORT, () => {
+
     logger.info(`Server running on port ${ENV.PORT}`)
   })
 }

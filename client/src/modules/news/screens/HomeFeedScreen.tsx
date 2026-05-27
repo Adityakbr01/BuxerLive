@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import SafeScreen from "@/components/common/SafeScreen";
 import { useTheme } from "@/lib/theme";
 import TopNewsCarousel from "../components/TopNewsCarousel";
@@ -19,11 +19,12 @@ import FeedHeader from "../components/FeedHeader";
 import BreakingMarquee from "../components/BreakingMarquee";
 import PollCard from "../components/PollCard";
 import HomeSkeleton from "../components/HomeSkeleton";
-import { MOCK_BREAKING, MOCK_TRENDING, MOCK_NEWS, MOCK_POLLS } from "../utils/mockData";
 import type { NewsCategory } from "../utils/types";
 import { createStyles } from "../styles/homeFeed.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import { fontSize, spacing, radius, colors } from "@/constants/tokens";
+import { useNewsFeedQuery, useBreakingNewsQuery, useTrendingNewsQuery, useNewsByCategoryQuery } from "../api/news";
+import api from "@/lib/api";
 
 export default function HomeFeedScreen() {
   const theme = useTheme();
@@ -35,9 +36,44 @@ export default function HomeFeedScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isCategoryLoading, setIsCategoryLoading] = useState(false);
 
-  const filtered = selectedCategory
-    ? MOCK_NEWS.filter((n) => n.category === selectedCategory)
-    : MOCK_NEWS;
+  // Queries
+  const { data: breakingRes, isLoading: isBreakingLoading } = useBreakingNewsQuery();
+  const { data: trendingRes, isLoading: isTrendingLoading } = useTrendingNewsQuery();
+  const { data: feedRes, isLoading: isFeedLoading } = useNewsFeedQuery();
+  const { data: catRes, isLoading: isCatLoading } = useNewsByCategoryQuery(selectedCategory);
+
+  const { data: activePolls } = useQuery({
+    queryKey: ["polls", "active"],
+    queryFn: async () => {
+      const res = await api.get("/polls/active");
+      return res.data.data || [];
+    },
+  });
+
+  const breakingList = breakingRes || [];
+  const trendingList = trendingRes || [];
+  const feedList = selectedCategory
+    ? (catRes?.items || [])
+    : (feedRes?.items || []);
+  const pollItem = activePolls && activePolls.length > 0 ? activePolls[0] : undefined;
+
+  if (breakingRes) {
+    console.log("🔥 [CLIENT VERIFICATION] HomeFeedScreen - Breaking news received from Server:", breakingRes.map(item => ({ id: item._id, title: item.title })));
+  }
+  if (trendingRes) {
+    console.log("📈 [CLIENT VERIFICATION] HomeFeedScreen - Trending news received from Server:", trendingRes.map(item => ({ id: item._id, title: item.title })));
+  }
+  if (feedRes?.items) {
+    console.log("📰 [CLIENT VERIFICATION] HomeFeedScreen - Main Feed news received from Server:", feedRes.items.map(item => ({ id: item._id, title: item.title })));
+  }
+  if (catRes?.items && selectedCategory) {
+    console.log(`🏷️ [CLIENT VERIFICATION] HomeFeedScreen - Category [${selectedCategory}] news received from Server:`, catRes.items.map(item => ({ id: item._id, title: item.title })));
+  }
+  if (activePolls) {
+    console.log("🗳️ [CLIENT VERIFICATION] HomeFeedScreen - Active Polls received from Server:", activePolls.map((item: any) => ({ id: item._id, question: item.question })));
+  }
+
+
 
   const handleCategorySelect = (category: NewsCategory | null) => {
     setIsCategoryLoading(true);
@@ -53,11 +89,14 @@ export default function HomeFeedScreen() {
     setIsRefreshing(true);
     try {
       await queryClient.invalidateQueries({ queryKey: ["news"] });
+      await queryClient.invalidateQueries({ queryKey: ["polls", "active"] });
       await new Promise((r) => setTimeout(r, 1000));
     } finally {
       setIsRefreshing(false);
     }
   }, [isRefreshing, queryClient]);
+
+  const showSkeleton = isCategoryLoading || isFeedLoading || (selectedCategory && isCatLoading);
 
   return (
     <SafeScreen edges={["top", "left", "right"]}>
@@ -70,7 +109,7 @@ export default function HomeFeedScreen() {
 
       {/* 2. Scrolling Breaking News Ticker */}
       <BreakingMarquee
-        items={MOCK_BREAKING}
+        items={breakingList}
         onPressItem={(slug) => router.push(`/news/${slug}` as any)}
       />
 
@@ -102,7 +141,7 @@ export default function HomeFeedScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.trendingScroll}
             >
-              {MOCK_TRENDING.slice(0, 5).map((item, index) => (
+              {trendingList.slice(0, 5).map((item, index) => (
                 <TouchableOpacity
                   key={item._id}
                   style={styles.trendingCard}
@@ -160,16 +199,16 @@ export default function HomeFeedScreen() {
           />
 
           {/* 5. Vertical News Feed Stream */}
-          {isCategoryLoading ? (
+          {showSkeleton ? (
             <HomeSkeleton />
           ) : (
             <View style={{ paddingBottom: 24 }}>
-              {filtered.map((item, idx) => (
+              {feedList.map((item, idx) => (
                 <React.Fragment key={item._id}>
                   <NewsCard item={item} />
                   {/* Interspersed Poll widget */}
-                  {idx === 1 && MOCK_POLLS[0] && (
-                    <PollCard poll={MOCK_POLLS[0]} />
+                  {idx === 1 && pollItem && (
+                    <PollCard poll={pollItem} />
                   )}
                 </React.Fragment>
               ))}

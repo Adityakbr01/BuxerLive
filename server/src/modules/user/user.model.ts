@@ -5,7 +5,7 @@ export interface IUser extends Document {
   username?: string; bio?: string; phone?: string
   location: { district: string; area?: string }
   preferredCategories: string[]; preferredLanguage: 'hindi' | 'english'
-  role: 'user' | 'reporter' | 'admin'
+  role: 'user' | 'admin' | 'superadmin'
   savedNews: mongoose.Types.ObjectId[]; likedNews: mongoose.Types.ObjectId[]
   readHistory: { news: mongoose.Types.ObjectId; readAt: Date }[]
   badges: { badgeId: mongoose.Types.ObjectId; earnedAt: Date; progress: number }[]
@@ -31,7 +31,7 @@ const UserSchema = new Schema<IUser>(
     location: { district: { type: String, default: 'Buxar' }, area: String },
     preferredCategories: [String],
     preferredLanguage: { type: String, default: 'hindi', enum: ['hindi', 'english'] },
-    role: { type: String, enum: ['user', 'reporter', 'admin'], default: 'user' },
+    role: { type: String, enum: ['user', 'admin', 'superadmin'], default: 'user' },
     savedNews: [{ type: Schema.Types.ObjectId, ref: 'News' }],
     likedNews: [{ type: Schema.Types.ObjectId, ref: 'News' }],
     readHistory: [{ news: { type: Schema.Types.ObjectId, ref: 'News' }, readAt: { type: Date, default: Date.now } }],

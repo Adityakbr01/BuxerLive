@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react'
-import { View, Text, ScrollView, Image, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { View, Text, ScrollView, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { useTheme } from '@/lib/theme'
 import { useNewsBySlugQuery, useRelatedNewsQuery, useViewNewsMutation, useLikeNewsMutation, useSaveNewsMutation, useShareNewsMutation } from '../api/news'
 import { createStyles } from '../styles/newsDetail.styles'
 import { spacing } from '@/constants/tokens'
+import * as Speech from 'expo-speech'
+import { CommentsSheet, type CommentsSheetRef } from '../components/CommentsSheet'
 
 export default function NewsDetailScreen() {
   const theme = useTheme()
@@ -20,12 +22,75 @@ export default function NewsDetailScreen() {
   const saveMutation = useSaveNewsMutation()
   const shareMutation = useShareNewsMutation()
 
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [speechRate, setSpeechRate] = useState(1.0)
+  const commentsSheetRef = useRef<CommentsSheetRef>(null)
+
   useEffect(() => {
     if (news?._id && !tracked.current) {
       tracked.current = true
       viewMutation.mutate(news._id)
     }
   }, [news?._id])
+
+  useEffect(() => {
+    return () => {
+      Speech.stop()
+    }
+  }, [])
+
+  const startSpeaking = () => {
+    if (isSpeaking) {
+      Speech.stop()
+      setIsSpeaking(false)
+      return;
+    }
+
+    if (!news) return;
+
+    // Prefer Hindi elements, fallback to English
+    const textToRead = news.titleHindi 
+      ? `${news.titleHindi}। ${news.aiSummary || news.contentHindi || news.content}` 
+      : `${news.title}। ${news.aiSummary || news.content}`;
+
+    setIsSpeaking(true)
+    Speech.speak(textToRead, {
+      language: 'hi-IN',
+      rate: speechRate,
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false),
+      onError: () => {
+        setIsSpeaking(false)
+        Alert.alert('Error', 'Failed to play news audio.')
+      }
+    })
+  };
+
+  const changeRate = () => {
+    let nextRate = 1.0
+    if (speechRate === 1.0) nextRate = 1.25
+    else if (speechRate === 1.25) nextRate = 1.5
+    else if (speechRate === 1.5) nextRate = 1.75
+    else if (speechRate === 1.75) nextRate = 2.0
+
+    setSpeechRate(nextRate)
+
+    if (isSpeaking && news) {
+      Speech.stop()
+      setTimeout(() => {
+        const textToRead = news.titleHindi 
+          ? `${news.titleHindi}। ${news.aiSummary || news.contentHindi || news.content}` 
+          : `${news.title}। ${news.aiSummary || news.content}`;
+        Speech.speak(textToRead, {
+          language: 'hi-IN',
+          rate: nextRate,
+          onDone: () => setIsSpeaking(false),
+          onStopped: () => setIsSpeaking(false),
+          onError: () => setIsSpeaking(false),
+        })
+      }, 100)
+    }
+  };
 
   if (isLoading) {
     return (
@@ -103,15 +168,36 @@ export default function NewsDetailScreen() {
 
             <TouchableOpacity
               style={styles.actionButton}
-              onPress={() => shareMutation.mutate(news._id)}
+              onPress={() => {
+                shareMutation.mutate(news._id);
+                // Trigger native sharing
+                Alert.alert("Shared", "News shared successfully! Coins rewarded.");
+              }}
             >
               <Text style={{ fontSize: 16 }}>↗️</Text>
               <Text style={styles.actionText}>Share</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionButton}>
+            <TouchableOpacity 
+              style={styles.actionButton}
+              onPress={() => commentsSheetRef.current?.present()}
+            >
               <Text style={{ fontSize: 16 }}>💬</Text>
               <Text style={styles.actionText}>{news.comments}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* TTS Audio Player Bar */}
+          <View style={styles.audioPlayerCard}>
+            <TouchableOpacity style={styles.audioPlayBtn} onPress={startSpeaking}>
+              <Text style={{ color: "#FFF", fontWeight: "bold" }}>
+                {isSpeaking ? "⏸ Stop Reading (रोकें)" : "🔊 Listen News (सुनें)"}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.audioRateBtn} onPress={changeRate}>
+              <Text style={{ color: theme.text, fontSize: 12, fontWeight: "bold" }}>
+                Speed: {speechRate}x
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -182,6 +268,9 @@ export default function NewsDetailScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Mount Comments bottom sheet */}
+      <CommentsSheet ref={commentsSheetRef} newsId={news._id} />
     </View>
   )
 }

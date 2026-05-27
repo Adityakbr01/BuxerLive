@@ -23,6 +23,7 @@ router.post('/:id/like', authMiddleware, newsController.toggleLike)
 router.post('/:id/share', authMiddleware, newsController.trackShare)
 router.post('/:id/save', authMiddleware, newsController.toggleSave)
 
+adminRouter.get('/all-news', authMiddleware, adminMiddleware, newsController.getAllAdmin)
 adminRouter.post('/', authMiddleware, adminMiddleware, newsController.create)
 adminRouter.put('/:id', authMiddleware, adminMiddleware, newsController.update)
 adminRouter.delete('/:id', authMiddleware, adminMiddleware, newsController.remove)

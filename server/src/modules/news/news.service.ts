@@ -1,12 +1,20 @@
 import ENV from '@/configs/ENV'
 import { ApiError } from '@/utils/ApiError'
+import { logger } from '@/utils/logger'
 import News from './news.model'
 import User from '@/modules/user/user.model'
 import { CoinTransaction } from '@/modules/wallet/wallet.model'
 import * as newsDao from './news.dao'
+import { checkAndAwardBadges } from '@/modules/badges/badges.service'
 
 export async function getNews(query: {
   page?: number; limit?: number; category?: string; district?: string; search?: string
+}) {
+  return newsDao.findAll(query)
+}
+
+export async function getAdminNews(query: {
+  page?: number; limit?: number; category?: string; district?: string; search?: string; isPublished?: boolean | null
 }) {
   return newsDao.findAll(query)
 }
@@ -108,6 +116,11 @@ export async function trackView(newsId: string, userId: string) {
     $addToSet: { 'stats.categoriesRead': news.category },
   })
 
+  // Trigger badges verification in background
+  checkAndAwardBadges(userId, 'NEWS_READ').catch((err) => {
+    logger.error('Failed to check reading badges:', err)
+  })
+
   const trendScore = news.views + 1 + news.likes * 2 + news.shares * 3 + news.comments * 4
   await newsDao.setTrending(newsId, trendScore)
 
@@ -126,6 +139,11 @@ export async function trackShare(newsId: string, userId: string) {
     $inc: { 'wallet.coins': ENV.COIN_SHARE_REWARD, 'stats.totalShares': 1 },
   })
   await newsDao.incrementShare(newsId)
+
+  // Trigger badge check in background
+  checkAndAwardBadges(userId, 'NEWS_SHARED').catch((err) => {
+    logger.error('Failed to check sharing badges:', err)
+  })
 
   return { coinsEarned: ENV.COIN_SHARE_REWARD }
 }

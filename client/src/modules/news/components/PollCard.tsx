@@ -10,12 +10,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/lib/theme';
 import { useAuthStore } from '@/store/authStore';
 import { spacing, fontSize, radius, colors } from '@/constants/tokens';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '@/lib/api';
 
 interface PollOption {
-  key: string;
+  key?: string;
   text: string;
   textHindi?: string;
   votes: number;
+  voters?: string[];
 }
 
 interface PollItem {
@@ -35,46 +38,94 @@ export default function PollCard({ poll }: PollCardProps) {
   const theme = useTheme();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
+  const queryClient = useQueryClient();
 
-  const [hasVoted, setHasVoted] = useState(false);
-  const [selectedOptionKey, setSelectedOptionKey] = useState<string | null>(null);
+  const userId = user?._id || '';
+  
+  // Find if user has already voted on any option in the poll
+  const alreadyVotedIndex = poll.options.findIndex(opt => 
+    opt.voters?.some(vId => String(vId) === String(userId))
+  );
+
+  const [hasVoted, setHasVoted] = useState(alreadyVotedIndex !== -1);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(alreadyVotedIndex !== -1 ? alreadyVotedIndex : null);
   const [options, setOptions] = useState<PollOption[]>(poll.options);
   const [totalVotes, setTotalVotes] = useState(poll.totalVotes);
 
-  const handleVote = (optionKey: string) => {
-    if (hasVoted) return;
+  // Sync state if poll updates from query invalidation
+  useEffect(() => {
+    setOptions(poll.options);
+    setTotalVotes(poll.totalVotes);
+    const index = poll.options.findIndex(opt => 
+      opt.voters?.some(vId => String(vId) === String(userId))
+    );
+    if (index !== -1) {
+      setHasVoted(true);
+      setSelectedOptionIndex(index);
+    } else {
+      setHasVoted(false);
+      setSelectedOptionIndex(null);
+    }
+  }, [poll, userId]);
 
-    setSelectedOptionKey(optionKey);
-    setHasVoted(true);
-
-    // Update vote count locally
-    const updatedOptions = options.map((opt) => {
-      if (opt.key === optionKey) {
-        return { ...opt, votes: opt.votes + 1 };
+  const voteMutation = useMutation({
+    mutationFn: async (optionIndex: number) => {
+      const res = await api.post(`/polls/${poll._id}/vote`, { optionIndex });
+      return res.data;
+    },
+    onSuccess: (res) => {
+      // Award coin to user in store
+      if (user && user.wallet) {
+        setUser({
+          ...user,
+          wallet: {
+            ...user.wallet,
+            coins: user.wallet.coins + poll.coinsReward,
+          },
+        });
       }
-      return opt;
-    });
-
-    setOptions(updatedOptions);
-    setTotalVotes(totalVotes + 1);
-
-    // Award coin to user in store
-    if (user && user.wallet) {
-      setUser({
-        ...user,
-        wallet: {
-          ...user.wallet,
-          coins: user.wallet.coins + poll.coinsReward,
-        },
-      });
-      
-      // Let the user know via a native-like alert or subtle indicator
+      // Let the user know
       Alert.alert(
         '🏆 धन्यवाद / Thank You!',
         `आपके मत के लिए धन्यवाद! आपको 🪙 +${poll.coinsReward} कॉइन मिला।\nThanks for voting! You earned 🪙 +${poll.coinsReward} coin.`,
         [{ text: 'OK' }]
       );
+      queryClient.invalidateQueries({ queryKey: ["polls", "active"] });
+      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
+    },
+    onError: (err: any) => {
+      const msg = err.response?.data?.message || err.message || "Failed to submit vote";
+      Alert.alert("Error", msg);
+      // Rollback
+      setHasVoted(false);
+      setSelectedOptionIndex(null);
     }
+  });
+
+  const handleVote = (optionIndex: number) => {
+    if (hasVoted) return;
+
+    setSelectedOptionIndex(optionIndex);
+    setHasVoted(true);
+
+    // Update locally for instant responsiveness
+    const updatedOptions = options.map((opt, idx) => {
+      if (idx === optionIndex) {
+        return { 
+          ...opt, 
+          votes: opt.votes + 1,
+          voters: [...(opt.voters || []), userId]
+        };
+      }
+      return opt;
+    });
+
+    setOptions(updatedOptions as any);
+    setTotalVotes(totalVotes + 1);
+
+    // Trigger API
+    voteMutation.mutate(optionIndex);
   };
 
   return (
@@ -101,18 +152,18 @@ export default function PollCard({ poll }: PollCardProps) {
 
       {/* Poll Options */}
       <View style={styles.optionsList}>
-        {options.map((opt) => {
-          const isSelected = selectedOptionKey === opt.key;
+        {options.map((opt, index) => {
+          const isSelected = selectedOptionIndex === index;
           const votePercentage = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
 
           return (
             <PollOptionRow
-              key={opt.key}
+              key={index}
               option={opt}
               percentage={votePercentage}
               hasVoted={hasVoted}
               isSelected={isSelected}
-              onPress={() => handleVote(opt.key)}
+              onPress={() => handleVote(index)}
             />
           );
         })}

@@ -1,2 +1,2 @@
-import ProfileEditScreen from '@/modules/auth/screens/ProfileEditScreen'
-export default function Profile() { return <ProfileEditScreen /> }
+import ProfileDashboardScreen from '@/modules/auth/screens/ProfileDashboardScreen'
+export default function Profile() { return <ProfileDashboardScreen /> }

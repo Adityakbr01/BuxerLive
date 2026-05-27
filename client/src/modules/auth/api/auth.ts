@@ -61,3 +61,19 @@ export function useLogoutMutation() {
     },
   })
 }
+
+export function useTestLoginMutation() {
+  const login = useAuthStore((s) => s.login)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (role: 'user' | 'admin' | 'superadmin') => {
+      const { data } = await api.post('/auth/test-login', { role })
+      return data.data ?? data
+    },
+    onSuccess: (result) => {
+      login(result.token, result.refreshToken, result.user)
+      queryClient.setQueryData(['profile'], result.user)
+    },
+  })
+}

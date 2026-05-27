@@ -13,16 +13,19 @@ function generateSlug(title: string): string {
 export async function findAll({
   page = 1, limit = 20, category, district, search, isPublished = true,
 }: {
-  page?: number; limit?: number; category?: string; district?: string; search?: string; isPublished?: boolean
+  page?: number; limit?: number; category?: string; district?: string; search?: string; isPublished?: boolean | null
 }) {
-  const filter: Record<string, unknown> = { isPublished }
+  const filter: Record<string, unknown> = {}
+  if (isPublished !== null) {
+    filter.isPublished = isPublished
+  }
   if (category) filter.category = category
   if (district) filter['location.district'] = district
   if (search) filter.$text = { $search: search }
 
   const skip = (page - 1) * limit
   const [items, total] = await Promise.all([
-    News.find(filter).sort({ publishedAt: -1 }).skip(skip).limit(limit).lean(),
+    News.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     News.countDocuments(filter),
   ])
   return { items, total, page, limit, totalPages: Math.ceil(total / limit) }

@@ -143,3 +143,17 @@ export const addLiveUpdate = asyncHandler(async (req: Request, res: Response) =>
   const news = await newsService.addLiveUpdate(p(req.params, 'id'), content, userId)
   return ApiResponse.success(res, { data: news, message: 'Live update added' })
 })
+
+export const getAllAdmin = asyncHandler(async (req: Request, res: Response) => {
+  const page = Number(req.query.page) || 1
+  const limit = Number(req.query.limit) || 20
+  const category = req.query.category as string | undefined
+  const district = req.query.district as string | undefined
+  const search = req.query.search as string | undefined
+  const isPublished = req.query.isPublished !== undefined
+    ? req.query.isPublished === 'true'
+    : null
+
+  const result = await newsService.getAdminNews({ page, limit, category, district, search, isPublished })
+  return ApiResponse.success(res, { data: result.items, meta: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages } })
+})
