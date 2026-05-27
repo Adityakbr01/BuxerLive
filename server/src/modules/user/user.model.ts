@@ -48,12 +48,11 @@ const UserSchema = new Schema<IUser>(
   { timestamps: true },
 )
 
-UserSchema.pre('save', function (this: IUser, next: () => void) {
+UserSchema.pre('save', function (this: IUser) {
   if (!this.referral?.code) {
     this.set('referral.code', 'BUX' + String(this._id).slice(-6).toUpperCase())
   }
-  next()
-} as any)
+})
 
 UserSchema.index({ points: -1 })
 

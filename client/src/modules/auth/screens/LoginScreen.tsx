@@ -1,81 +1,73 @@
-import { View, Text, Pressable } from "react-native";
-import SafeScreen from "@/components/SafeScreen";
+import { View, Text } from "react-native";
+import SafeScreen from "@/components/common/SafeScreen";
 import GoogleSignInButton from "../components/GoogleSignInButton";
 import { useTheme } from "@/lib/theme";
 import { createStyles } from "../styles/login.styles";
 
 export default function LoginScreen() {
   const theme = useTheme();
-  const { text, textSecondary, primary, border, bgSurface } = theme;
+  const { text, textSecondary, primary } = theme;
   const styles = createStyles(theme);
 
   return (
     <SafeScreen style={styles.container}>
-      {/* Subtle background ambient glows */}
+      <View style={styles.bgCircleTop} />
+      <View style={styles.bgCircleBottom} />
+      <View style={styles.bgStripe} />
 
       <View style={styles.content}>
-        {/* Logo and Brand Header */}
         <View style={styles.headerContainer}>
-          <View style={styles.brandContainer}>
-            <Text style={[styles.appNameText, { color: text }]}>
-              Buxar<Text style={{ color: primary }}>Live</Text>
+          <View style={styles.wordmarkRow}>
+            <Text style={[styles.wordmarkBuxar, { color: text }]}>BUXAR</Text>
+            <View style={[styles.wordmarkAccent, { backgroundColor: primary }]}>
+              <Text style={styles.wordmarkLive}>LIVE</Text>
+            </View>
+          </View>
+
+          <View style={[styles.taglinePill, { borderColor: primary + "40" }]}>
+            <View style={[styles.taglineDot, { backgroundColor: primary }]} />
+            <Text style={[styles.taglineText, { color: primary }]}>
+              बक्सर की धड़कन
             </Text>
           </View>
-          <Text style={[styles.tagline, { color: textSecondary }]}>
-            Buxar ki Dhadkan
-          </Text>
         </View>
 
-        {/* Welcome Section */}
         <View style={styles.welcomeContainer}>
-          <Text style={[styles.welcomeText, { color: text }]}>Namaste!</Text>
-          <Text style={[styles.subWelcomeText, { color: textSecondary }]}>
-            Buxar ki taaza khabarein aur updates ke liye login karein
+          <Text style={[styles.welcomeHeading, { color: text }]}>
+            नमस्ते! 🙏
+          </Text>
+          <Text style={[styles.welcomeSub, { color: textSecondary }]}>
+            बक्सर की ताज़ा खबरें और अपडेट पाने के{"\n"}लिए अपना अकाउंट बनाएं
           </Text>
         </View>
 
-        {/* Auth Buttons Action Area */}
-        <View style={styles.actionContainer}>
-          {/* Google Sign In */}
-          <View style={styles.buttonWrapper}>
-            <GoogleSignInButton />
+        <View style={styles.ctaContainer}>
+          <View style={styles.ctaLabel}>
+            <View style={[styles.ctaLine, { backgroundColor: primary }]} />
+            <Text style={[styles.ctaLabelText, { color: textSecondary }]}>
+              जारी रखें
+            </Text>
+            <View style={[styles.ctaLine, { backgroundColor: primary }]} />
           </View>
 
-          {/* Divider */}
-          <View style={styles.divider}>
-            <View style={[styles.dividerLine, { backgroundColor: border }]} />
-            <Text style={[styles.dividerText, { color: textSecondary }]}>
-              ya
-            </Text>
-            <View style={[styles.dividerLine, { backgroundColor: border }]} />
-          </View>
+          <GoogleSignInButton />
 
-          {/* Phone Login (Disabled for now, cleanly styled) */}
-          <Pressable
-            disabled
-            style={({ pressed }) => [
-              styles.phoneBtn,
-              {
-                backgroundColor: bgSurface,
-                borderColor: border,
-                opacity: pressed ? 0.35 : 0.5,
-              },
-            ]}
-          >
-            <Text style={styles.phoneIcon}>📱</Text>
-            <Text style={[styles.phoneText, { color: textSecondary }]}>
-              Phone se Login
-            </Text>
-          </Pressable>
+          <Text style={[styles.orText, { color: textSecondary }]}>
+            और भी विकल्प जल्द आ रहे हैं…
+          </Text>
         </View>
 
-        {/* Footer */}
         <View style={styles.footer}>
-          <Text style={[styles.privacy, { color: textSecondary }]}>
-            🔒 Aapki jaankari 100% surakshit hai
-          </Text>
-          <Text style={[styles.terms, { color: textSecondary, opacity: 0.6 }]}>
-            By logging in, you agree to our Terms & Privacy Policy
+          <View style={styles.securityRow}>
+            <Text style={styles.lockIcon}>🔒</Text>
+            <Text style={[styles.securityText, { color: textSecondary }]}>
+              आपकी जानकारी 100% सुरक्षित है
+            </Text>
+          </View>
+          <Text style={[styles.termsText, { color: textSecondary }]}>
+            Login करने पर आप हमारी{" "}
+            <Text style={{ color: primary }}>Terms & Privacy Policy</Text> से
+            सहमत होते हैं
           </Text>
         </View>
       </View>

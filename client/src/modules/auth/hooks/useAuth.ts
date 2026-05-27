@@ -10,12 +10,12 @@ export function useAuthNavigation() {
   const redirect = useCallback(() => {
     if (isLoading) return
 
-    const inAuthGroup = pathname.startsWith('/login')
+    const inAuthGroup = pathname.startsWith('/(auth)') || pathname === '/login'
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/login' as any)
+      router.replace('/(auth)/login' as any)
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/' as any)
+      router.replace('/(tabs)' as any)
     }
   }, [isAuthenticated, isLoading, pathname, router])
 

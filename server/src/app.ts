@@ -1,14 +1,14 @@
 import cors from 'cors'
 import express from 'express'
-import morgan from 'morgan'
 import authRoutes from '@/modules/auth/auth.route'
 import newsRoutes, { adminRouter as adminNewsRoutes } from '@/modules/news/news.router'
+import { requestLogger } from '@/middlewares/requestLogger'
 import { errorHandler } from '@/middlewares/errorMiddleware'
 
 const app: express.Application = express()
 
 app.use(cors({ origin: '*', credentials: true }))
-app.use(morgan('dev'))
+app.use(requestLogger)
 app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 

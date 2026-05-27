@@ -1,166 +1,190 @@
-import { StyleSheet, Dimensions } from 'react-native'
-import { Theme } from '@/lib/theme'
+import { StyleSheet, Dimensions } from "react-native";
+import { Theme } from "@/lib/theme";
 
-const { width, height } = Dimensions.get('window')
+const { width, height } = Dimensions.get("window");
 
 export const createStyles = (theme: Theme) => {
+  const isDark = theme.mode === "dark";
+
   return StyleSheet.create({
+    // ─── Shell ──────────────────────────────────────────
     container: {
       flex: 1,
-      position: 'relative',
+      backgroundColor: theme.bg,
+      position: "relative",
+      overflow: "hidden",
     },
-    // Subtle ambient background light leaks
-    bgGlowTop: {
-      position: 'absolute',
-      width: width * 0.9,
-      height: width * 0.9,
-      borderRadius: (width * 0.9) / 2,
+
+    // ─── Decorative bg geometry ─────────────────────────
+    bgCircleTop: {
+      position: "absolute",
+      width: width * 1.1,
+      height: width * 1.1,
+      borderRadius: (width * 1.1) / 2,
       backgroundColor: theme.primary,
-      opacity: theme.mode === 'dark' ? 0.04 : 0.02,
-      top: -width * 0.45,
-      right: -width * 0.3,
+      opacity: isDark ? 0.06 : 0.05,
+      top: -width * 0.65,
+      right: -width * 0.2,
     },
-    bgGlowBottom: {
-      position: 'absolute',
-      width: width * 0.7,
-      height: width * 0.7,
-      borderRadius: (width * 0.7) / 2,
+    bgCircleBottom: {
+      position: "absolute",
+      width: width * 0.75,
+      height: width * 0.75,
+      borderRadius: (width * 0.75) / 2,
       backgroundColor: theme.primary,
-      opacity: theme.mode === 'dark' ? 0.03 : 0.01,
-      bottom: -width * 0.35,
-      left: -width * 0.25,
+      opacity: isDark ? 0.04 : 0.03,
+      bottom: -width * 0.3,
+      left: -width * 0.2,
     },
+    /** A thin diagonal stripe for editorial flair */
+    bgStripe: {
+      position: "absolute",
+      width: 3,
+      height: height * 0.55,
+      backgroundColor: theme.primary,
+      opacity: isDark ? 0.12 : 0.08,
+      top: height * 0.05,
+      left: width * 0.07,
+      transform: [{ rotate: "12deg" }],
+    },
+
+    // ─── Layout content ─────────────────────────────────
     content: {
       flex: 1,
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 32,
-      paddingTop: height * 0.09,
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: 28,
+      paddingTop: height * 0.08,
       paddingBottom: height * 0.05,
       zIndex: 1,
     },
+
+    // ─── Header / Brand ─────────────────────────────────
     headerContainer: {
-      alignItems: 'center',
-      marginTop: height * 0.01,
+      alignItems: "center",
+      gap: 14,
     },
-    // Sleek squircle logo without heavy border rings
-    logoWrap: {
-      width: 68,
-      height: 68,
-      borderRadius: 18,
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: theme.primary,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.12,
-      shadowRadius: 8,
-      elevation: 3,
-    },
-    logoText: {
-      fontSize: 32,
-      fontWeight: '800',
-      color: '#FFFFFF',
-    },
-    brandContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginTop: 16,
-    },
-    appNameText: {
-      fontSize: 26,
-      fontWeight: '800',
-      letterSpacing: -0.5,
-    },
-    tagline: {
-      fontSize: 10,
-      fontWeight: '600',
+    // Wordmark: "BUXAR" plain + "LIVE" pill
+    wordmarkRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
       marginTop: 4,
-      letterSpacing: 3,
-      textTransform: 'uppercase',
     },
-    // Welcome Header
-    welcomeContainer: {
-      alignItems: 'center',
-      width: '100%',
-      marginTop: height * 0.06,
-      marginBottom: height * 0.02,
+    wordmarkBuxar: {
+      fontSize: 30,
+      fontWeight: "900",
+      letterSpacing: 4,
     },
-    welcomeText: {
-      fontSize: 24,
-      fontWeight: '800',
-      textAlign: 'center',
-      marginBottom: 8,
-      letterSpacing: -0.3,
+    wordmarkAccent: {
+      borderRadius: 6,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
     },
-    subWelcomeText: {
+    wordmarkLive: {
       fontSize: 14,
-      textAlign: 'center',
-      lineHeight: 20,
-      paddingHorizontal: 8,
+      fontWeight: "900",
+      color: "#FFFFFF",
+      letterSpacing: 3,
     },
-    // Action Container
-    actionContainer: {
-      width: '100%',
-      marginBottom: 'auto',
-      marginTop: 16,
+
+    // Tagline pill
+    taglinePill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      borderWidth: 1,
+      borderRadius: 20,
+      paddingHorizontal: 14,
+      paddingVertical: 5,
     },
-    buttonWrapper: {
-      width: '100%',
+    taglineDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
     },
-    // Minimal divider
-    divider: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      width: '100%',
-      marginVertical: 20,
-    },
-    dividerLine: {
-      flex: 1,
-      height: 1,
-    },
-    dividerText: {
-      marginHorizontal: 16,
+    taglineText: {
       fontSize: 11,
-      fontWeight: '600',
-      textTransform: 'uppercase',
+      fontWeight: "700",
       letterSpacing: 1.5,
     },
-    // Phone Login Button (Minimal Outline layout)
-    phoneBtn: {
-      width: '100%',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 12,
-      paddingVertical: 14,
-      paddingHorizontal: 24,
-      borderRadius: 14,
-      borderWidth: 1,
+
+    // ─── Welcome copy ────────────────────────────────────
+    welcomeContainer: {
+      alignItems: "center",
+      width: "100%",
+      paddingHorizontal: 8,
     },
-    phoneIcon: {
-      fontSize: 16,
+    welcomeHeading: {
+      fontSize: 34,
+      fontWeight: "900",
+      textAlign: "center",
+      letterSpacing: -0.5,
+      marginBottom: 12,
     },
-    phoneText: {
+    welcomeSub: {
       fontSize: 15,
-      fontWeight: '600',
-      letterSpacing: 0.1,
+      textAlign: "center",
+      lineHeight: 24,
+      fontWeight: "400",
+      opacity: 0.75,
     },
-    // Minimal Footer
+
+    // ─── CTA block ───────────────────────────────────────
+    ctaContainer: {
+      width: "100%",
+      gap: 16,
+      alignItems: "center",
+    },
+    /** Decorative divider above button */
+    ctaLabel: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      width: "100%",
+    },
+    ctaLine: {
+      flex: 1,
+      height: 1.5,
+      borderRadius: 2,
+      opacity: 0.3,
+    },
+    ctaLabelText: {
+      fontSize: 11,
+      fontWeight: "700",
+      letterSpacing: 2,
+      textTransform: "uppercase",
+    },
+    orText: {
+      fontSize: 11,
+      fontWeight: "500",
+      letterSpacing: 0.3,
+      opacity: 0.55,
+    },
+
+    // ─── Footer ──────────────────────────────────────────
     footer: {
-      alignItems: 'center',
-      width: '100%',
-      marginTop: 32,
+      alignItems: "center",
+      gap: 6,
+      width: "100%",
     },
-    privacy: {
+    securityRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+    },
+    lockIcon: {
+      fontSize: 13,
+    },
+    securityText: {
       fontSize: 12,
-      fontWeight: '600',
-      textAlign: 'center',
-      marginBottom: 6,
+      fontWeight: "600",
     },
-    terms: {
-      fontSize: 10,
-      textAlign: 'center',
-      lineHeight: 14,
+    termsText: {
+      fontSize: 10.5,
+      textAlign: "center",
+      lineHeight: 16,
+      opacity: 0.6,
     },
-  })
-}
+  });
+};

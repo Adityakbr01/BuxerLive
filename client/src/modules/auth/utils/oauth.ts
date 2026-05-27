@@ -1,28 +1,19 @@
-import { useState } from "react";
-
 import {
   GoogleSignin,
   statusCodes,
   isSuccessResponse,
 } from "@react-native-google-signin/google-signin";
-
-import api from "@/lib/api";
-import { useAuthStore } from "@/store/authStore";
+import { useGoogleLoginMutation } from "../api/auth";
 
 GoogleSignin.configure({
-  webClientId:
-    "434314904979-e0ov06827ffru4cmvidt4ni78q5fd7mo.apps.googleusercontent.com",
+  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
   offlineAccess: false,
 });
 
 export function useGoogleSignIn() {
-  const login = useAuthStore((s) => s.login);
-
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const loginMutation = useGoogleLoginMutation();
 
   async function signIn() {
-    setIsLoggingIn(true);
-
     try {
       await GoogleSignin.hasPlayServices({
         showPlayServicesUpdateDialog: true,
@@ -30,9 +21,6 @@ export function useGoogleSignIn() {
 
       const response = await GoogleSignin.signIn();
 
-      console.log("Google Sign-In response:", response);
-
-      // FIXED
       if (!isSuccessResponse(response)) {
         throw new Error("Google Sign-In failed");
       }
@@ -43,11 +31,7 @@ export function useGoogleSignIn() {
         throw new Error("No idToken returned");
       }
 
-      const { data: res } = await api.post("/auth/google/mobile", { idToken });
-
-      const { user, token, refreshToken } = res.data ?? res;
-
-      await login(token, refreshToken, user);
+      await loginMutation.mutateAsync(idToken);
     } catch (err: any) {
       if (err.code === statusCodes.SIGN_IN_CANCELLED) {
         return;
@@ -63,13 +47,11 @@ export function useGoogleSignIn() {
       }
 
       console.error("Google sign in error:", err);
-    } finally {
-      setIsLoggingIn(false);
     }
   }
 
   return {
     signIn,
-    isLoading: isLoggingIn,
+    isLoading: loginMutation.isPending,
   };
 }

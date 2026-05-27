@@ -1,8 +1,10 @@
 import axios from "axios";
 import { getToken, getRefreshToken, setTokens, clearTokens } from "./storage";
 
+const BASE = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "")
+
 const api = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000/api",
+  baseURL: BASE + "/api",
   timeout: 15000,
   headers: { "Content-Type": "application/json" },
 });

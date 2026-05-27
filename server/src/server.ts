@@ -1,25 +1,35 @@
 import app from '@/app'
 import ENV from './configs/ENV'
 import mongoose from 'mongoose'
+import { logger } from '@/utils/logger'
 
 const LOCAL_URI = 'mongodb://127.0.0.1:27017/BuxerLive'
+
+process.on('uncaughtException', (err) => {
+  logger.error('UNCAUGHT EXCEPTION', { err, stack: err.stack })
+  process.exit(1)
+})
+
+process.on('unhandledRejection', (reason) => {
+  logger.error('UNHANDLED REJECTION', { reason })
+})
 
 async function main() {
   try {
     await mongoose.connect(ENV.MONGODB_URI, { serverSelectionTimeoutMS: 5000 })
-    console.log('Connected to MongoDB')
+    logger.info('Connected to MongoDB Atlas')
   } catch {
-    console.warn('MongoDB Atlas unreachable, trying local MongoDB...')
+    logger.warn('MongoDB Atlas unreachable, trying local MongoDB...')
     await mongoose.connect(LOCAL_URI)
-    console.log('Connected to local MongoDB')
+    logger.info('Connected to local MongoDB')
   }
 
   app.listen(ENV.PORT, () => {
-    console.log(`Server is running on port ${ENV.PORT}`)
+    logger.info(`Server running on port ${ENV.PORT}`)
   })
 }
 
 main().catch((err) => {
-  console.error('Failed to start server:', err)
+  logger.error('Failed to start server', { err: String(err) })
   process.exit(1)
 })
