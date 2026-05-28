@@ -2,6 +2,7 @@ import User, { type IUser } from './user.model'
 import { CoinTransaction } from '@/modules/wallet/wallet.model'
 import { checkAndAwardBadges } from '@/modules/badges/badges.service'
 import { ApiError } from '@/utils/ApiError'
+import { invalidateCachedAuthProfile } from '@/modules/auth/auth.cache'
 
 /**
  * Updates streak and login metrics when user fetches profile
@@ -74,6 +75,7 @@ export async function updateStreakAndLogin(user: IUser) {
   user.set('stats.daysActive', (user.stats.daysActive || 0) + 1)
   user.lastLogin = new Date()
   await user.save()
+  await invalidateCachedAuthProfile(String(user._id))
 }
 
 /**
@@ -121,6 +123,7 @@ export async function updateProfile(userId: string, data: Partial<IUser>) {
   }
 
   await user.save()
+  await invalidateCachedAuthProfile(userId)
   return user.populate('badges.badgeId')
 }
 
@@ -143,6 +146,7 @@ export async function updatePreferences(userId: string, data: { preferredCategor
   }
 
   await user.save()
+  await invalidateCachedAuthProfile(userId)
   return user
 }
 
@@ -157,6 +161,7 @@ export async function updateLocation(userId: string, district: string, area?: st
 
   user.location = { district, area }
   await user.save()
+  await invalidateCachedAuthProfile(userId)
 
   // Award location set badge if district set to Buxar
   if (district.toLowerCase() === 'buxar') {
@@ -170,7 +175,9 @@ export async function updateLocation(userId: string, district: string, area?: st
  * Updates FCM Token for notifications
  */
 export async function updateFcmToken(userId: string, fcmToken: string) {
-  return User.findByIdAndUpdate(userId, { fcmToken }, { returnDocument: 'after' })
+  const user = await User.findByIdAndUpdate(userId, { fcmToken }, { returnDocument: 'after' })
+  await invalidateCachedAuthProfile(userId)
+  return user
 }
 
 /**
@@ -193,7 +200,9 @@ export async function getReadHistory(userId: string) {
  * Clears user's reading history
  */
 export async function clearReadHistory(userId: string) {
-  return User.findByIdAndUpdate(userId, { $set: { readHistory: [] } }, { returnDocument: 'after' })
+  const user = await User.findByIdAndUpdate(userId, { $set: { readHistory: [] } }, { returnDocument: 'after' })
+  await invalidateCachedAuthProfile(userId)
+  return user
 }
 
 /**
@@ -282,5 +291,6 @@ export async function toggleUserBan(userId: string, operatorId: string) {
   user.isActive = !newBanStatus
 
   await user.save()
+  await invalidateCachedAuthProfile(userId)
   return user
 }

@@ -52,3 +52,29 @@ export async function clearTokens() {
   await storage.remove("token");
   await storage.remove("refreshToken");
 }
+
+const CACHED_USER_KEY = "cachedUser";
+
+export async function getCachedUser<T>() {
+  const raw = await storage.getString(CACHED_USER_KEY);
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    await storage.remove(CACHED_USER_KEY);
+    return null;
+  }
+}
+
+export async function setCachedUser(user: unknown) {
+  try {
+    await storage.set(CACHED_USER_KEY, JSON.stringify(user));
+  } catch {
+    // Cached profile is a best-effort startup optimization.
+  }
+}
+
+export async function clearCachedUser() {
+  await storage.remove(CACHED_USER_KEY);
+}

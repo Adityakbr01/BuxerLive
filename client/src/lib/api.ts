@@ -1,5 +1,11 @@
 import axios from "axios";
-import { getToken, getRefreshToken, setTokens, clearTokens } from "./storage";
+import {
+  getToken,
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+  clearCachedUser,
+} from "./storage";
 
 const BASE = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "")
 
@@ -61,6 +67,7 @@ api.interceptors.response.use(
       } catch (err) {
         processQueue(err);
         await clearTokens();
+        await clearCachedUser();
         throw err;
       } finally {
         isRefreshing = false;

@@ -26,7 +26,11 @@ function AuthGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isLoading) return;
-    SplashScreen.hideAsync().catch(() => {});
+    const frame = requestAnimationFrame(() => {
+      SplashScreen.hideAsync().catch(() => {});
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [isLoading]);
 
   useEffect(() => {
