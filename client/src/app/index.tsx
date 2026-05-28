@@ -1,12 +1,17 @@
-import { useEffect } from 'react'
-import { useRouter } from 'expo-router'
+import { Redirect } from "expo-router";
+import { useAuthStore } from "@/store/authStore";
 
 export default function Index() {
-  const router = useRouter()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isLoading = useAuthStore((s) => s.isLoading);
 
-  useEffect(() => {
-    router.replace('/(auth)/login' as any)
-  }, [router])
+  if (isLoading) {
+    return null;
+  }
 
-  return null
+  if (isAuthenticated) {
+    return <Redirect href={"/(tabs)" as any} />;
+  }
+
+  return <Redirect href={"/(auth)/login" as any} />;
 }

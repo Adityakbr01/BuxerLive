@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
@@ -9,13 +10,25 @@ import { useAuthStore } from "@/store/authStore";
 import { useAuthNavigation } from "@/modules/auth/hooks/useAuth";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-function AuthGuard({ children }: { children: React.ReactNode }) {
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function AuthGuard({ children }: { children: ReactNode }) {
+  const hasStartedHydration = useRef(false);
   const hydrate = useAuthStore((s) => s.hydrate);
+  const isLoading = useAuthStore((s) => s.isLoading);
   const { redirect } = useAuthNavigation();
 
   useEffect(() => {
+    if (hasStartedHydration.current) return;
+    hasStartedHydration.current = true;
     hydrate();
-  }, []);
+  }, [hydrate]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    SplashScreen.hideAsync().catch(() => {});
+  }, [isLoading]);
+
   useEffect(() => {
     redirect();
   }, [redirect]);

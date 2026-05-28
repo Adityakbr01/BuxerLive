@@ -17,10 +17,10 @@ module.exports = {
     },
 
     android: {
+      icon: "./assets/icons/icon.png",
       adaptiveIcon: {
         backgroundColor: "#E6F4FE",
-        foregroundImage: "./assets/images/android-icon-foreground.png",
-        monochromeImage: "./assets/images/android-icon-monochrome.png",
+        foregroundImage: "./assets/images/android-adaptive-foreground.png",
       },
       predictiveBackGestureEnabled: false,
       package: "com.buxarlive.app",
@@ -39,11 +39,9 @@ module.exports = {
       [
         "expo-splash-screen",
         {
-          backgroundColor: "#208AEF",
-          android: {
-            image: "./assets/images/splash-icon.png",
-            imageWidth: 76,
-          },
+          backgroundColor: "#FFFFFF",
+          image: "./assets/images/splash-logo.png",
+          imageWidth: 200,
         },
       ],
       [
@@ -52,8 +50,8 @@ module.exports = {
           android: {
             usesClearTextTraffic: !IS_DEV,
             minSdkVersion: 24,
-            targetSdkVersion: 34,
-            compileSdkVersion: 34,
+            targetSdkVersion: 35,
+            compileSdkVersion: 36,
             enableProguardInReleaseBuilds: true,
             enableShrinkResourcesInReleaseBuilds: true,
             extraProguardRules: `# Keep React Native
