@@ -4,7 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { ThemeProvider } from "@/lib/theme";
+import { ThemeProvider, useTheme } from "@/lib/theme";
 import { useAuthStore } from "@/store/authStore";
 import { useAuthNavigation } from "@/modules/auth/hooks/useAuth";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -23,6 +23,11 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function ThemedStatusBar() {
+  const theme = useTheme();
+  return <StatusBar style={theme.mode === "light" ? "dark" : "light"} />;
+}
+
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -30,7 +35,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
             <AuthGuard>
-              <StatusBar style="auto" />
+              <ThemedStatusBar />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(auth)" />
                 <Stack.Screen name="(tabs)" />

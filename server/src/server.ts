@@ -27,6 +27,14 @@ async function main() {
     logger.info('Connected to local MongoDB')
   }
 
+  // Sync mongoose indexes (unique constraints, etc.)
+  try {
+    await mongoose.syncIndexes()
+    logger.info('MongoDB indexes synced')
+  } catch (err) {
+    logger.warn('Index sync failed (may be due to duplicates), skipping...', { err: String(err) })
+  }
+
   // Seed badge catalog
   await seedBadges()
 

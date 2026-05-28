@@ -12,9 +12,18 @@ export function useGoogleLoginMutation() {
       const { data } = await api.post('/auth/google/mobile', { idToken })
       return data.data ?? data
     },
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
       login(result.token, result.refreshToken, result.user)
-      queryClient.setQueryData(['profile'], result.user)
+      // Invalidate profile cache so next fetch gets fresh data from server
+      await queryClient.invalidateQueries({ queryKey: ['profile'] })
+      // Pre-fetch fresh profile data immediately
+      queryClient.fetchQuery({
+        queryKey: ['profile'],
+        queryFn: async () => {
+          const { data } = await api.get('/auth/me')
+          return data.data ?? data
+        },
+      })
     },
   })
 }

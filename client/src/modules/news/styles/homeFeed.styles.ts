@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native'
-import type { Theme } from '@/lib/theme'
-import { fontSize, spacing, radius } from '@/constants/tokens'
+import { StyleSheet } from "react-native";
+import type { Theme } from "@/lib/theme";
+import { fontSize, spacing, radius } from "@/constants/tokens";
 
 export const createStyles = (theme: Theme) =>
   StyleSheet.create({
@@ -22,38 +22,39 @@ export const createStyles = (theme: Theme) =>
       width: 280,
     },
     breakingLabel: {
-      color: '#FFFFFF',
+      color: "#FFFFFF",
       fontSize: fontSize.tiny,
-      fontWeight: '700',
-      textTransform: 'uppercase',
+      fontWeight: "700",
+      textTransform: "uppercase",
       letterSpacing: 1,
     },
     breakingTitle: {
-      color: '#FFFFFF',
+      color: "#FFFFFF",
       fontSize: fontSize.body,
-      fontWeight: '600',
+      fontWeight: "600",
       marginTop: spacing[1],
     },
     sectionHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       paddingHorizontal: spacing[4],
       marginBottom: spacing[3],
     },
     sectionTitle: {
       fontSize: fontSize.h4,
-      fontWeight: '700',
+      fontWeight: "700",
       color: theme.text,
     },
     sectionLink: {
       fontSize: fontSize.bodySm,
       color: theme.primary,
-      fontWeight: '600',
+      fontWeight: "600",
     },
     trendingScroll: {
       paddingLeft: spacing[4],
-      marginBottom: spacing[6],
+      marginBottom: spacing[1],
+      marginTop: spacing[2],
     },
     trendingCard: {
       width: 250,
@@ -63,11 +64,11 @@ export const createStyles = (theme: Theme) =>
       borderWidth: 1,
       borderColor: theme.border,
       marginRight: spacing[3],
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       padding: spacing[2],
-      position: 'relative',
-      shadowColor: '#000',
+      position: "relative",
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05,
       shadowRadius: 2,
@@ -77,50 +78,50 @@ export const createStyles = (theme: Theme) =>
       width: 70,
       height: 70,
       borderRadius: radius.sm,
-      resizeMode: 'cover',
+      resizeMode: "cover",
       borderWidth: 1,
       borderColor: theme.border,
     },
     trendingContent: {
       flex: 1,
       marginLeft: 10,
-      justifyContent: 'center',
+      justifyContent: "center",
     },
     trendingRankBadge: {
-      position: 'absolute',
+      position: "absolute",
       top: -8,
       left: -8,
       width: 24,
       height: 24,
       borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
       zIndex: 5,
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.2,
       shadowRadius: 2,
       elevation: 4,
     },
     trendingRankText: {
-      color: '#FFFFFF',
+      color: "#FFFFFF",
       fontSize: 10,
-      fontWeight: '800',
+      fontWeight: "800",
     },
     trendingCardCategory: {
       fontSize: 9,
-      fontWeight: '800',
-      textTransform: 'uppercase',
+      fontWeight: "800",
+      textTransform: "uppercase",
       marginBottom: 2,
     },
     trendingCardTitle: {
       fontSize: 12,
-      fontWeight: '700',
+      fontWeight: "700",
       lineHeight: 15,
     },
     trendingCardViews: {
       fontSize: 9,
-      fontWeight: '600',
+      fontWeight: "600",
       marginTop: 4,
     },
     categoryScroll: {
@@ -143,10 +144,10 @@ export const createStyles = (theme: Theme) =>
     categoryText: {
       fontSize: fontSize.bodySm,
       color: theme.textSecondary,
-      fontWeight: '500',
+      fontWeight: "500",
     },
     categoryTextActive: {
-      color: '#FFFFFF',
+      color: "#FFFFFF",
     },
     newsList: {
       paddingHorizontal: spacing[4],
@@ -157,20 +158,20 @@ export const createStyles = (theme: Theme) =>
       borderRadius: radius.lg,
       marginHorizontal: spacing[4],
       marginBottom: spacing[4],
-      overflow: 'hidden',
+      overflow: "hidden",
       borderWidth: 1,
       borderColor: theme.border,
     },
     newsImage: {
-      width: '100%',
+      width: "100%",
       height: 200,
     },
     newsImagePlaceholder: {
-      width: '100%',
+      width: "100%",
       height: 200,
       backgroundColor: theme.bgSurface,
-      alignItems: 'center',
-      justifyContent: 'center',
+      alignItems: "center",
+      justifyContent: "center",
     },
     newsBody: {
       padding: spacing[3],
@@ -178,13 +179,13 @@ export const createStyles = (theme: Theme) =>
     newsCategory: {
       fontSize: fontSize.caption,
       color: theme.primary,
-      fontWeight: '700',
-      textTransform: 'uppercase',
+      fontWeight: "700",
+      textTransform: "uppercase",
       marginBottom: spacing[1],
     },
     newsTitle: {
       fontSize: fontSize.bodyLg,
-      fontWeight: '700',
+      fontWeight: "700",
       color: theme.text,
       lineHeight: 22,
     },
@@ -195,8 +196,8 @@ export const createStyles = (theme: Theme) =>
       lineHeight: 18,
     },
     newsMeta: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      flexDirection: "row",
+      alignItems: "center",
       gap: spacing[3],
       marginTop: spacing[2],
     },
@@ -211,12 +212,12 @@ export const createStyles = (theme: Theme) =>
       borderRadius: 4,
     },
     breakingTagText: {
-      color: '#FFFFFF',
+      color: "#FFFFFF",
       fontSize: 10,
-      fontWeight: '700',
+      fontWeight: "700",
     },
     sponsoredTag: {
-      backgroundColor: theme.warning + '20',
+      backgroundColor: theme.warning + "20",
       paddingHorizontal: 6,
       paddingVertical: 2,
       borderRadius: 4,
@@ -224,6 +225,6 @@ export const createStyles = (theme: Theme) =>
     sponsoredTagText: {
       color: theme.warning,
       fontSize: 10,
-      fontWeight: '700',
+      fontWeight: "700",
     },
-  })
+  });

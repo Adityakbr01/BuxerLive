@@ -107,7 +107,10 @@ export async function create(data: Record<string, unknown>) {
 }
 
 export async function updateById(id: string, data: Record<string, unknown>) {
-  return News.findByIdAndUpdate(id, { $set: data }, { new: true, runValidators: true }).lean()
+  const news = await News.findById(id)
+  if (!news) return null
+  Object.assign(news, data)
+  return (await news.save()).toObject()
 }
 
 export async function deleteById(id: string) {
@@ -115,11 +118,11 @@ export async function deleteById(id: string) {
 }
 
 export async function incrementView(id: string) {
-  return News.findByIdAndUpdate(id, { $inc: { views: 1 } }, { new: true }).lean()
+  return News.findByIdAndUpdate(id, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean()
 }
 
 export async function incrementShare(id: string) {
-  return News.findByIdAndUpdate(id, { $inc: { shares: 1 } }, { new: true }).lean()
+  return News.findByIdAndUpdate(id, { $inc: { shares: 1 } }, { returnDocument: 'after' }).lean()
 }
 
 export async function togglePublish(id: string) {
@@ -129,31 +132,31 @@ export async function togglePublish(id: string) {
   return News.findByIdAndUpdate(
     id,
     { $set: { isPublished: isPublishing, ...(isPublishing ? { publishedAt: new Date() } : {}) } },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean()
 }
 
 export async function toggleBreaking(id: string) {
   const news = await News.findById(id)
   if (!news) return null
-  return News.findByIdAndUpdate(id, { $set: { isBreaking: !news.isBreaking } }, { new: true }).lean()
+  return News.findByIdAndUpdate(id, { $set: { isBreaking: !news.isBreaking } }, { returnDocument: 'after' }).lean()
 }
 
 export async function toggleFeatured(id: string) {
   const news = await News.findById(id)
   if (!news) return null
-  return News.findByIdAndUpdate(id, { $set: { isFeatured: !news.isFeatured } }, { new: true }).lean()
+  return News.findByIdAndUpdate(id, { $set: { isFeatured: !news.isFeatured } }, { returnDocument: 'after' }).lean()
 }
 
 export async function setTrending(id: string, score: number) {
-  return News.findByIdAndUpdate(id, { $set: { isTrending: true, trendScore: score } }, { new: true }).lean()
+  return News.findByIdAndUpdate(id, { $set: { isTrending: true, trendScore: score } }, { returnDocument: 'after' }).lean()
 }
 
 export async function addLiveBlogUpdate(id: string, update: { content: string; addedBy: string }) {
   return News.findByIdAndUpdate(
     id,
     { $push: { liveBlogUpdates: { content: update.content, addedBy: update.addedBy, addedAt: new Date() } } },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean()
 }
 

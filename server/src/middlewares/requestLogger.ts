@@ -31,14 +31,6 @@ export function requestLogger(req: Request, res: Response, next: NextFunction) {
       duration: `${duration}ms`,
     }
 
-    if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length > 0) {
-      const sanitized = { ...req.body }
-      if (sanitized.idToken) sanitized.idToken = '[REDACTED]'
-      if (sanitized.password) sanitized.password = '[REDACTED]'
-      if (sanitized.refreshToken) sanitized.refreshToken = '[REDACTED]'
-      logData.body = sanitized
-    }
-
     if (statusCode >= 400 && responseBody) {
       logData.response = responseBody
     }

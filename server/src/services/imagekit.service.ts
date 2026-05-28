@@ -1,5 +1,5 @@
 import ENV from '@/configs/ENV'
-import { ImageKit } from '@imagekit/nodejs'
+import { ImageKit, toFile } from '@imagekit/nodejs'
 
 const imagekit = new ImageKit({
   privateKey: ENV.IMAGEKIT_PRIVATE_KEY!,
@@ -12,8 +12,9 @@ export async function uploadImage(
   fileName: string,
   folder = '/news',
 ): Promise<{ url: string; fileId: string; thumbnailUrl?: string }> {
+  const uploadFile = file instanceof Buffer ? await toFile(file, fileName) : file
   const result = await imagekit.files.upload({
-    file,
+    file: uploadFile,
     fileName,
     folder,
     useUniqueFileName: true,

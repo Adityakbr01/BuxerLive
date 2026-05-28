@@ -18,19 +18,19 @@ export async function findUserByIdWithHash(id: string) {
 }
 
 export async function updateLastLogin(id: string) {
-  return User.findByIdAndUpdate(id, { lastLogin: new Date() }, { new: true })
+  return User.findByIdAndUpdate(id, { lastLogin: new Date() }, { returnDocument: 'after' })
 }
 
 export async function updateRefreshTokenHash(id: string, hash: string) {
-  return User.findByIdAndUpdate(id, { refreshTokenHash: hash }, { new: true })
+  return User.findByIdAndUpdate(id, { refreshTokenHash: hash }, { returnDocument: 'after' })
 }
 
 export async function clearRefreshTokenHash(id: string) {
-  return User.findByIdAndUpdate(id, { $unset: { refreshTokenHash: '' } }, { new: true })
+  return User.findByIdAndUpdate(id, { $unset: { refreshTokenHash: '' } }, { returnDocument: 'after' })
 }
 
 export async function deleteUserAccount(id: string) {
-  return User.findByIdAndUpdate(id, { isActive: false, isBanned: true }, { new: true })
+  return User.findByIdAndUpdate(id, { isActive: false, isBanned: true }, { returnDocument: 'after' })
 }
 
 export async function updateUserProfile(id: string, data: Partial<IUser>) {
@@ -41,5 +41,5 @@ export async function updateUserProfile(id: string, data: Partial<IUser>) {
       (update as any)[key] = (data as any)[key]
     }
   }
-  return User.findByIdAndUpdate(id, update, { new: true }).select('-googleId -refreshTokenHash')
+  return User.findByIdAndUpdate(id, update, { returnDocument: 'after' }).select('-googleId -refreshTokenHash')
 }

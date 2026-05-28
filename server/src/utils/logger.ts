@@ -35,13 +35,13 @@ const devFormat = winston.format.printf(
     let serializedMeta = ''
     if (metaKeys.length > 0) {
       if (meta.err && meta.err instanceof Error) {
-        serializedMeta = `\n${meta.err.stack || meta.err.message}`
+        serializedMeta = ` ${meta.err.stack || meta.err.message}`
         delete meta.err
-        if (Object.keys(meta).length > 0) {
-            serializedMeta += `\n> ${JSON.stringify(meta, null, 2)}`
-        }
-      } else {
-        serializedMeta = `\n> ${JSON.stringify(meta, null, 2)}`
+      }
+      const remaining = { ...meta }
+      const remainingKeys = Object.keys(remaining)
+      if (remainingKeys.length > 0) {
+        serializedMeta += ` ${remainingKeys.map((k) => `${k}=${typeof remaining[k] === 'string' ? remaining[k] : JSON.stringify(remaining[k])}`).join(' ')}`
       }
     }
 

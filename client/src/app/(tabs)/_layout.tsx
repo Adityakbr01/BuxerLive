@@ -9,10 +9,10 @@ export default function TabLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
-  const bottomPadding = insets.bottom > 0 ? insets.bottom : (Platform.OS === "ios" ? 20 : 8);
-  const barHeight = Platform.OS === "android" 
-    ? 58 + bottomPadding 
-    : 52 + bottomPadding;
+  const bottomPadding =
+    insets.bottom > 0 ? insets.bottom : Platform.OS === "ios" ? 20 : 8;
+  const barHeight =
+    Platform.OS === "android" ? 58 + bottomPadding : 52 + bottomPadding;
 
   return (
     <Tabs
@@ -26,9 +26,6 @@ export default function TabLayout() {
           fontSize: fontSize.caption,
           fontWeight: "600",
           marginTop: 2,
-        },
-        tabBarIconStyle: {
-          marginTop: Platform.OS === "android" ? 2 : 0,
         },
         tabBarItemStyle: {
           paddingVertical: 2,

@@ -170,7 +170,7 @@ export async function updateLocation(userId: string, district: string, area?: st
  * Updates FCM Token for notifications
  */
 export async function updateFcmToken(userId: string, fcmToken: string) {
-  return User.findByIdAndUpdate(userId, { fcmToken }, { new: true })
+  return User.findByIdAndUpdate(userId, { fcmToken }, { returnDocument: 'after' })
 }
 
 /**
@@ -193,7 +193,7 @@ export async function getReadHistory(userId: string) {
  * Clears user's reading history
  */
 export async function clearReadHistory(userId: string) {
-  return User.findByIdAndUpdate(userId, { $set: { readHistory: [] } }, { new: true })
+  return User.findByIdAndUpdate(userId, { $set: { readHistory: [] } }, { returnDocument: 'after' })
 }
 
 /**

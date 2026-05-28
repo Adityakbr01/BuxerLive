@@ -1,0 +1,37 @@
+import { StyleSheet } from "react-native";
+import { fontSize, spacing } from "@/constants/tokens";
+
+export const sStyles = StyleSheet.create({
+  header: {
+    height: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing[4],
+    borderBottomWidth: 1,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerTitle: {
+    fontSize: fontSize.h4,
+    fontWeight: "bold",
+    flex: 1,
+    textAlign: "center",
+  },
+  scrollContent: {
+    padding: spacing[4],
+  },
+  emptyContainer: {
+    padding: spacing[5],
+    alignItems: "center",
+    marginTop: 40,
+  },
+  emptyText: {
+    fontSize: fontSize.bodySm,
+    textAlign: "center",
+  },
+});
