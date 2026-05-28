@@ -9,13 +9,12 @@ export function useNewsFeedQuery() {
     queryKey: ['news', 'feed'],
     queryFn: async ({ pageParam = 1 }) => {
       const { data } = await api.get(`${BASE}?page=${pageParam}&limit=10`)
-      const res = data.data
       return {
-        items: res.data || [],
-        total: res.meta?.total || 0,
-        page: res.meta?.page || 1,
-        limit: res.meta?.limit || 10,
-        totalPages: res.meta?.totalPages || 1,
+        items: data.data || [],
+        total: data.meta?.total || 0,
+        page: data.meta?.page || 1,
+        limit: data.meta?.limit || 10,
+        totalPages: data.meta?.totalPages || 1,
       } as PaginatedResponse<NewsItem>
     },
   })
@@ -48,13 +47,12 @@ export function useNewsByCategoryQuery(category: NewsCategory | null) {
     queryKey: ['news', 'category', category],
     queryFn: async () => {
       const { data } = await api.get(`${BASE}/category/${category}`)
-      const res = data.data
       return {
-        items: res.data || [],
-        total: res.meta?.total || 0,
-        page: res.meta?.page || 1,
-        limit: res.meta?.limit || 20,
-        totalPages: res.meta?.totalPages || 1,
+        items: data.data || [],
+        total: data.meta?.total || 0,
+        page: data.meta?.page || 1,
+        limit: data.meta?.limit || 20,
+        totalPages: data.meta?.totalPages || 1,
       } as PaginatedResponse<NewsItem>
     },
     enabled: !!category,

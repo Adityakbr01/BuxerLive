@@ -1,4 +1,9 @@
-import { View, useWindowDimensions, ActivityIndicator, TouchableOpacity } from "react-native";
+import {
+  View,
+  useWindowDimensions,
+  ActivityIndicator,
+  TouchableOpacity,
+} from "react-native";
 import { useRouter } from "expo-router";
 import Carousel from "react-native-reanimated-carousel";
 import { Pagination } from "react-native-reanimated-carousel";
@@ -17,11 +22,6 @@ export default function TopNewsCarousel() {
   const router = useRouter();
 
   const { data: featuredNews, isLoading } = useFeaturedNewsQuery();
-
-  if (featuredNews) {
-    console.log("💎 [CLIENT VERIFICATION] TopNewsCarousel - Banners received from Server:", featuredNews.map(item => ({ id: item._id, title: item.title, titleHindi: item.titleHindi })));
-  }
-
   const carouselWidth = Math.min(windowWidth - spacing[4] * 2, MAX_WIDTH);
   const isSmallScreen = windowWidth < 600;
   const carouselHeight = isSmallScreen ? 210 : carouselWidth * 0.48;
@@ -109,4 +109,3 @@ export default function TopNewsCarousel() {
     </View>
   );
 }
-

@@ -5,6 +5,8 @@ import { useTheme } from '@/lib/theme'
 import { useAuthStore } from '@/store/authStore'
 import { useUpdateProfileMutation, useLogoutMutation } from '@/modules/auth/api/auth'
 import { createStyles } from '../styles/profileEdit.styles'
+import { useImageUpload } from '@/lib/hooks/useImageUpload'
+import { Ionicons } from '@expo/vector-icons'
 
 export default function ProfileEditScreen() {
   const theme = useTheme()
@@ -18,7 +20,14 @@ export default function ProfileEditScreen() {
   const [phone, setPhone] = useState(user?.phone ?? '')
   const [district, setDistrict] = useState(user?.location?.district ?? '')
   const [area, setArea] = useState(user?.location?.area ?? '')
+  const [avatar, setAvatar] = useState(user?.avatar ?? '')
   const [language, setLanguage] = useState<'hindi' | 'english'>(user?.preferredLanguage ?? 'hindi')
+  const imageUpload = useImageUpload()
+
+  const handlePickAvatar = async () => {
+    const result = await imageUpload.pickAndUpload('/avatars')
+    if (result?.url) setAvatar(result.url)
+  }
 
   useEffect(() => {
     if (user) {
@@ -29,6 +38,7 @@ export default function ProfileEditScreen() {
       setDistrict(user.location?.district ?? '')
       setArea(user.location?.area ?? '')
       setLanguage(user.preferredLanguage ?? 'hindi')
+      setAvatar(user.avatar ?? '')
     }
   }, [user])
 
@@ -43,6 +53,7 @@ export default function ProfileEditScreen() {
       phone,
       location: { district, area },
       preferredLanguage: language,
+      avatar: avatar || undefined,
     })
   }
 
@@ -59,21 +70,38 @@ export default function ProfileEditScreen() {
     phone !== user?.phone ||
     district !== user?.location?.district ||
     area !== user?.location?.area ||
-    language !== user?.preferredLanguage
+    language !== user?.preferredLanguage ||
+    avatar !== (user?.avatar ?? '')
 
   return (
     <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
         <View style={styles.avatarSection}>
-          {user?.avatar ? (
-            <Image source={{ uri: user.avatar }} style={styles.avatar} />
-          ) : (
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarInitial}>
-                {user?.name?.charAt(0)?.toUpperCase()}
-              </Text>
-            </View>
-          )}
+          <TouchableOpacity onPress={handlePickAvatar} disabled={imageUpload.uploading}>
+            {avatar ? (
+              <View>
+                <Image source={{ uri: avatar }} style={styles.avatar} />
+                <View style={styles.avatarOverlay}>
+                  {imageUpload.uploading ? (
+                    <ActivityIndicator color="#FFF" size="small" />
+                  ) : (
+                    <Ionicons name="camera" size={20} color="#FFF" />
+                  )}
+                </View>
+              </View>
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarInitial}>
+                  {user?.name?.charAt(0)?.toUpperCase()}
+                </Text>
+                {imageUpload.uploading ? (
+                  <ActivityIndicator color="#FFF" size="small" style={{ marginTop: 4 }} />
+                ) : (
+                  <Ionicons name="camera-outline" size={18} color="#999" style={{ marginTop: 4 }} />
+                )}
+              </View>
+            )}
+          </TouchableOpacity>
           <Text style={styles.name}>{user?.name}</Text>
           {user?.email && <Text style={styles.email}>{user.email}</Text>}
           <View style={styles.roleBadge}>

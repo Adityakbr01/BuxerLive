@@ -14,12 +14,7 @@ import { useTheme } from "@/lib/theme";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 import * as Clipboard from "expo-clipboard";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  ArrowLeft01Icon,
-  Copy01Icon,
-  Share01Icon,
-} from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import SafeScreen from "@/components/common/SafeScreen";
 import { fontSize, spacing, radius } from "@/constants/tokens";
 
@@ -101,7 +96,7 @@ Khabar padhein aur reward kamaayein! 🪙`;
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} color={theme.text} size={24} />
+          <Ionicons name="arrow-back" color={theme.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Refer & Earn</Text>
         <View style={{ width: 40 }} />
@@ -121,7 +116,7 @@ Khabar padhein aur reward kamaayein! 🪙`;
             <View style={[styles.codeRow, { backgroundColor: theme.bgCard }]}>
               <Text style={[styles.codeText, { color: theme.text }]}>{myCode}</Text>
               <TouchableOpacity onPress={handleCopyCode} style={styles.copyBtn}>
-                <HugeiconsIcon icon={Copy01Icon} color={theme.primary} size={20} />
+                <Ionicons name="copy" color={theme.primary} size={20} />
               </TouchableOpacity>
             </View>
           </View>
@@ -132,7 +127,7 @@ Khabar padhein aur reward kamaayein! 🪙`;
           style={[styles.shareBtn, { backgroundColor: theme.success }]}
           onPress={handleShareInvite}
         >
-          <HugeiconsIcon icon={Share01Icon} color="#FFF" size={20} />
+          <Ionicons name="share" color="#FFF" size={20} />
           <Text style={styles.shareBtnText}>WhatsApp par invite bhejein</Text>
         </TouchableOpacity>
 

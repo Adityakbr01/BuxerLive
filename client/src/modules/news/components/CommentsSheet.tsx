@@ -18,14 +18,7 @@ import { useTheme } from "@/lib/theme";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  ArrowUp01Icon,
-  Cancel01Icon,
-  BubbleChatIcon,
-  FlagIcon,
-  FavouriteIcon,
-} from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { fontSize, spacing, radius, colors } from "@/constants/tokens";
 
 const { height: WINDOW_HEIGHT } = Dimensions.get("window");
@@ -173,8 +166,8 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
               style={styles.actionBtn}
               onPress={() => likeMutation.mutate(item._id)}
             >
-              <HugeiconsIcon
-                icon={FavouriteIcon}
+              <Ionicons
+                name={isLiked ? "heart" : "heart-outline"}
                 color={isLiked ? theme.error : theme.neutral500}
                 size={14}
               />
@@ -190,7 +183,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
                 setReplyToUser(item.userId?.name || "User");
               }}
             >
-              <HugeiconsIcon icon={BubbleChatIcon} color={theme.neutral500} size={14} />
+              <Ionicons name="chatbubble" color={theme.neutral500} size={14} />
               <Text style={[styles.actionBtnText, { color: theme.neutral500 }]}>Reply</Text>
             </TouchableOpacity>
 
@@ -198,7 +191,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
               style={styles.actionBtn}
               onPress={() => handleReportPress(item._id)}
             >
-              <HugeiconsIcon icon={FlagIcon} color={theme.neutral500} size={14} />
+              <Ionicons name="flag" color={theme.neutral500} size={14} />
             </TouchableOpacity>
           </View>
 
@@ -227,8 +220,8 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
                         style={styles.actionBtn}
                         onPress={() => likeMutation.mutate(reply._id)}
                       >
-                        <HugeiconsIcon
-                          icon={FavouriteIcon}
+                        <Ionicons
+                          name={isReplyLiked ? "heart" : "heart-outline"}
                           color={isReplyLiked ? theme.error : theme.neutral500}
                           size={12}
                         />
@@ -241,7 +234,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
                         style={styles.actionBtn}
                         onPress={() => handleReportPress(reply._id)}
                       >
-                        <HugeiconsIcon icon={FlagIcon} color={theme.neutral500} size={12} />
+                        <Ionicons name="flag" color={theme.neutral500} size={12} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -291,7 +284,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
                 Replying to <Text style={{ fontWeight: "bold" }}>@{replyToUser}</Text>
               </Text>
               <TouchableOpacity onPress={() => { setReplyToId(null); setReplyToUser(null); }}>
-                <HugeiconsIcon icon={Cancel01Icon} color={theme.textSecondary} size={16} />
+                <Ionicons name="close" color={theme.textSecondary} size={16} />
               </TouchableOpacity>
             </View>
           )}
@@ -336,7 +329,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
               {addCommentMutation.isPending ? (
                 <ActivityIndicator color="#FFF" size="small" />
               ) : (
-                <HugeiconsIcon icon={ArrowUp01Icon} color="#FFF" size={20} />
+                <Ionicons name="arrow-up" color="#FFF" size={20} />
               )}
             </TouchableOpacity>
           </View>

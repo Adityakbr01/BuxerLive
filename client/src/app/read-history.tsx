@@ -12,8 +12,7 @@ import { useRouter } from "expo-router";
 import { useTheme } from "@/lib/theme";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import SafeScreen from "@/components/common/SafeScreen";
 import NewsCard from "@/modules/news/components/NewsCard";
 import { fontSize, spacing, radius } from "@/constants/tokens";
@@ -60,7 +59,7 @@ export default function ReadHistoryScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} color={theme.text} size={24} />
+          <Ionicons name="arrow-back" color={theme.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Read History</Text>
         {historyList?.length > 0 ? (

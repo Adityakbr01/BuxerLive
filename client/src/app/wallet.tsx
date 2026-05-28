@@ -15,12 +15,7 @@ import { useRouter } from "expo-router";
 import { useTheme } from "@/lib/theme";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  ArrowLeft01Icon,
-  CreditCardIcon,
-  BitcoinIcon, // used as coin icon fallback
-} from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import SafeScreen from "@/components/common/SafeScreen";
 import { fontSize, spacing, radius } from "@/constants/tokens";
 
@@ -121,7 +116,7 @@ export default function WalletScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} color={theme.text} size={24} />
+          <Ionicons name="arrow-back" color={theme.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Sikke & Wallet</Text>
         <View style={{ width: 40 }} />
@@ -141,7 +136,7 @@ export default function WalletScreen() {
             <View style={[styles.balanceCard, { backgroundColor: theme.primary }]}>
               <View style={styles.balanceHeader}>
                 <Text style={styles.balanceLabel}>Total Coins Balance</Text>
-                <HugeiconsIcon icon={BitcoinIcon} color="#FFD700" size={24} />
+                <Ionicons name="logo-bitcoin" color="#FFD700" size={24} />
               </View>
               <Text style={styles.coinsAmount}>🪙 {coinBalance.toLocaleString("en-IN")}</Text>
               <Text style={styles.inrAmount}>≈ ₹{inrBalance} INR</Text>
@@ -164,7 +159,7 @@ export default function WalletScreen() {
               disabled={coinBalance < minCoins}
               onPress={() => setWithdrawMode(true)}
             >
-              <HugeiconsIcon icon={CreditCardIcon} color="#FFF" size={20} />
+              <Ionicons name="card" color="#FFF" size={20} />
               <Text style={styles.withdrawBtnText}>UPI Payout (Deduct Coins)</Text>
             </TouchableOpacity>
           ) : (

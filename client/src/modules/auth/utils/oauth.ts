@@ -13,9 +13,18 @@ let GoogleSignin: any = {
       "Google Sign-In is not supported in Expo Go. Please use a development build.",
     );
   },
+  signOut: async () => {},
 };
 let statusCodes: any = {};
 let isSuccessResponse: any = () => false;
+
+export async function signOutGoogle() {
+  if (!isExpoGo) {
+    try {
+      await GoogleSignin.signOut()
+    } catch {}
+  }
+}
 
 if (!isExpoGo) {
   const gSignin = require("@react-native-google-signin/google-signin");
@@ -46,6 +55,7 @@ export function useGoogleSignIn() {
         showPlayServicesUpdateDialog: true,
       });
 
+      await GoogleSignin.signOut()
       const response = await GoogleSignin.signIn();
 
       if (!isSuccessResponse(response)) {

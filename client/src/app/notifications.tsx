@@ -9,14 +9,7 @@ import {
 import { useTheme } from "@/lib/theme";
 import SafeScreen from "@/components/common/SafeScreen";
 import { fontSize, spacing, radius } from "@/constants/tokens";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  Notification01Icon,
-  BitcoinIcon,
-  StarAwardIcon,
-  FireIcon,
-  MegaphoneIcon,
-} from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 
 interface NotificationItem {
   id: string;
@@ -76,13 +69,13 @@ export default function NotificationsTab() {
   const getIcon = (type: string) => {
     switch (type) {
       case "coin":
-        return { icon: BitcoinIcon, color: "#FFD700", bg: "#FFD7001A" };
+        return { icon: "logo-bitcoin" as const, color: "#FFD700", bg: "#FFD7001A" };
       case "badge":
-        return { icon: StarAwardIcon, color: theme.primary, bg: theme.primary + "1A" };
+        return { icon: "star" as const, color: theme.primary, bg: theme.primary + "1A" };
       case "streak":
-        return { icon: FireIcon, color: "#FF5722", bg: "#FF57221A" };
+        return { icon: "flame" as const, color: "#FF5722", bg: "#FF57221A" };
       default:
-        return { icon: MegaphoneIcon, color: theme.error, bg: theme.error + "1A" };
+        return { icon: "megaphone" as const, color: theme.error, bg: theme.error + "1A" };
     }
   };
 
@@ -100,7 +93,7 @@ export default function NotificationsTab() {
         ]}
       >
         <View style={[styles.iconContainer, { backgroundColor: meta.bg }]}>
-          <HugeiconsIcon icon={meta.icon} color={meta.color} size={20} />
+          <Ionicons name={meta.icon} color={meta.color} size={20} />
         </View>
         <View style={styles.notiContent}>
           <View style={styles.notiHeader}>
@@ -131,7 +124,7 @@ export default function NotificationsTab() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <HugeiconsIcon icon={Notification01Icon} color={theme.neutral500} size={48} />
+            <Ionicons name="notifications" color={theme.neutral500} size={48} />
             <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
               Abhi koi notifications nahi hain.
             </Text>

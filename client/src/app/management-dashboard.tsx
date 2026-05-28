@@ -17,16 +17,7 @@ import SafeScreen from "@/components/common/SafeScreen";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  ArrowLeft01Icon,
-  PlusSignIcon,
-  Delete01Icon,
-  CheckmarkCircle02Icon,
-  CancelCircleIcon,
-  Search01Icon,
-  UserBlock01Icon,
-} from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { fontSize, spacing, radius } from "@/constants/tokens";
 
 type TabType = "news" | "citizen" | "users" | "polls" | "payouts";
@@ -253,7 +244,7 @@ export default function ManagementDashboard() {
           }}
           style={[styles.actionBtnText, { borderColor: theme.border }]}
         >
-          <HugeiconsIcon icon={Delete01Icon} color={theme.error} size={16} />
+          <Ionicons name="trash" color={theme.error} size={16} />
         </TouchableOpacity>
       </View>
     </View>
@@ -276,7 +267,7 @@ export default function ManagementDashboard() {
           }}
           style={[styles.actionBtnIcon, { backgroundColor: theme.success + "1A" }]}
         >
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} color={theme.success} size={18} />
+          <Ionicons name="checkmark-circle" color={theme.success} size={18} />
           <Text style={{ color: theme.success, fontWeight: "600", fontSize: 12, marginLeft: 4 }}>Approve</Text>
         </TouchableOpacity>
 
@@ -290,7 +281,7 @@ export default function ManagementDashboard() {
           }}
           style={[styles.actionBtnIcon, { backgroundColor: theme.error + "1A" }]}
         >
-          <HugeiconsIcon icon={CancelCircleIcon} color={theme.error} size={18} />
+          <Ionicons name="close-circle" color={theme.error} size={18} />
           <Text style={{ color: theme.error, fontWeight: "600", fontSize: 12, marginLeft: 4 }}>Reject</Text>
         </TouchableOpacity>
       </View>
@@ -321,7 +312,7 @@ export default function ManagementDashboard() {
             { backgroundColor: item.isBanned ? theme.success + "1A" : theme.error + "1A" },
           ]}
         >
-          <HugeiconsIcon icon={UserBlock01Icon} color={item.isBanned ? theme.success : theme.error} size={16} />
+          <Ionicons name="person-remove" color={item.isBanned ? theme.success : theme.error} size={16} />
           <Text style={{ color: item.isBanned ? theme.success : theme.error, fontWeight: "600", fontSize: 12, marginLeft: 4 }}>
             {item.isBanned ? "Unban User" : "Ban User"}
           </Text>
@@ -346,7 +337,7 @@ export default function ManagementDashboard() {
           }}
           style={[styles.actionBtnIcon, { backgroundColor: theme.error + "1A" }]}
         >
-          <HugeiconsIcon icon={Delete01Icon} color={theme.error} size={16} />
+          <Ionicons name="trash" color={theme.error} size={16} />
           <Text style={{ color: theme.error, fontWeight: "600", fontSize: 12, marginLeft: 4 }}>Delete</Text>
         </TouchableOpacity>
       </View>
@@ -372,7 +363,7 @@ export default function ManagementDashboard() {
           onPress={() => handlePayoutMutation.mutate({ id: item._id, action: "approve" })}
           style={[styles.actionBtnIcon, { backgroundColor: theme.success + "1A" }]}
         >
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} color={theme.success} size={18} />
+          <Ionicons name="checkmark-circle" color={theme.success} size={18} />
           <Text style={{ color: theme.success, fontWeight: "600", fontSize: 12, marginLeft: 4 }}>Approve Payout</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -385,7 +376,7 @@ export default function ManagementDashboard() {
           }}
           style={[styles.actionBtnIcon, { backgroundColor: theme.error + "1A" }]}
         >
-          <HugeiconsIcon icon={CancelCircleIcon} color={theme.error} size={18} />
+          <Ionicons name="close-circle" color={theme.error} size={18} />
           <Text style={{ color: theme.error, fontWeight: "600", fontSize: 12, marginLeft: 4 }}>Reject Payout</Text>
         </TouchableOpacity>
       </View>
@@ -412,7 +403,7 @@ export default function ManagementDashboard() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} color={theme.text} size={24} />
+          <Ionicons name="arrow-back" color={theme.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Management (प्रबंधन)</Text>
         <View style={{ width: 40 }} />
@@ -444,7 +435,7 @@ export default function ManagementDashboard() {
             style={[styles.floatingActionBtn, { backgroundColor: theme.primary }]}
             onPress={() => router.push("/manage-news" as any)}
           >
-            <HugeiconsIcon icon={PlusSignIcon} color="#FFF" size={16} />
+            <Ionicons name="add" color="#FFF" size={16} />
             <Text style={styles.floatingActionText}>Add News</Text>
           </TouchableOpacity>
         )}
@@ -454,7 +445,7 @@ export default function ManagementDashboard() {
             style={[styles.floatingActionBtn, { backgroundColor: theme.primary }]}
             onPress={() => router.push("/manage-poll" as any)}
           >
-            <HugeiconsIcon icon={PlusSignIcon} color="#FFF" size={16} />
+            <Ionicons name="add" color="#FFF" size={16} />
             <Text style={styles.floatingActionText}>Create Poll</Text>
           </TouchableOpacity>
         )}
@@ -463,7 +454,7 @@ export default function ManagementDashboard() {
       {/* Search Bars */}
       {activeTab === "news" && (
         <View style={[styles.searchBarContainer, { borderColor: theme.border, backgroundColor: theme.bgCard }]}>
-          <HugeiconsIcon icon={Search01Icon} color={theme.neutral500} size={18} />
+          <Ionicons name="search" color={theme.neutral500} size={18} />
           <TextInput
             placeholder="Search news..."
             placeholderTextColor={theme.neutral500}
@@ -476,7 +467,7 @@ export default function ManagementDashboard() {
 
       {activeTab === "users" && (
         <View style={[styles.searchBarContainer, { borderColor: theme.border, backgroundColor: theme.bgCard }]}>
-          <HugeiconsIcon icon={Search01Icon} color={theme.neutral500} size={18} />
+          <Ionicons name="search" color={theme.neutral500} size={18} />
           <TextInput
             placeholder="Search users by name/email..."
             placeholderTextColor={theme.neutral500}

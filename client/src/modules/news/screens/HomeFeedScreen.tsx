@@ -1,30 +1,30 @@
-import React, { useState, useCallback } from "react";
+import SafeScreen from "@/components/common/SafeScreen";
+import { spacing } from "@/constants/tokens";
+import api from "@/lib/api";
+import { useTheme } from "@/lib/theme";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import React, { useCallback, useState } from "react";
 import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
   Image,
   RefreshControl,
+  ScrollView,
   StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
-import SafeScreen from "@/components/common/SafeScreen";
-import { useTheme } from "@/lib/theme";
-import TopNewsCarousel from "../components/TopNewsCarousel";
-import NewsCard from "../components/NewsCard";
+import { useBreakingNewsQuery, useNewsByCategoryQuery, useNewsFeedQuery, useTrendingNewsQuery } from "../api/news";
+import BreakingMarquee from "../components/BreakingMarquee";
 import CategoryChips from "../components/CategoryChips";
 import FeedHeader from "../components/FeedHeader";
-import BreakingMarquee from "../components/BreakingMarquee";
-import PollCard from "../components/PollCard";
 import HomeSkeleton from "../components/HomeSkeleton";
-import type { NewsCategory } from "../utils/types";
+import NewsCard from "../components/NewsCard";
+import PollCard from "../components/PollCard";
+import TopNewsCarousel from "../components/TopNewsCarousel";
 import { createStyles } from "../styles/homeFeed.styles";
-import { LinearGradient } from "expo-linear-gradient";
-import { fontSize, spacing, radius, colors } from "@/constants/tokens";
-import { useNewsFeedQuery, useBreakingNewsQuery, useTrendingNewsQuery, useNewsByCategoryQuery } from "../api/news";
-import api from "@/lib/api";
+import type { NewsCategory } from "../utils/types";
 
 export default function HomeFeedScreen() {
   const theme = useTheme();
@@ -56,23 +56,6 @@ export default function HomeFeedScreen() {
     ? (catRes?.items || [])
     : (feedRes?.items || []);
   const pollItem = activePolls && activePolls.length > 0 ? activePolls[0] : undefined;
-
-  if (breakingRes) {
-    console.log("🔥 [CLIENT VERIFICATION] HomeFeedScreen - Breaking news received from Server:", breakingRes.map(item => ({ id: item._id, title: item.title })));
-  }
-  if (trendingRes) {
-    console.log("📈 [CLIENT VERIFICATION] HomeFeedScreen - Trending news received from Server:", trendingRes.map(item => ({ id: item._id, title: item.title })));
-  }
-  if (feedRes?.items) {
-    console.log("📰 [CLIENT VERIFICATION] HomeFeedScreen - Main Feed news received from Server:", feedRes.items.map(item => ({ id: item._id, title: item.title })));
-  }
-  if (catRes?.items && selectedCategory) {
-    console.log(`🏷️ [CLIENT VERIFICATION] HomeFeedScreen - Category [${selectedCategory}] news received from Server:`, catRes.items.map(item => ({ id: item._id, title: item.title })));
-  }
-  if (activePolls) {
-    console.log("🗳️ [CLIENT VERIFICATION] HomeFeedScreen - Active Polls received from Server:", activePolls.map((item: any) => ({ id: item._id, question: item.question })));
-  }
-
 
 
   const handleCategorySelect = (category: NewsCategory | null) => {

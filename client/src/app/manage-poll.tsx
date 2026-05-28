@@ -14,8 +14,7 @@ import { useTheme } from "@/lib/theme";
 import SafeScreen from "@/components/common/SafeScreen";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft01Icon, PlusSignIcon, Delete01Icon } from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { fontSize, spacing, radius } from "@/constants/tokens";
 
 interface PollOptionInput {
@@ -113,7 +112,7 @@ export default function ManagePoll() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} color={theme.text} size={24} />
+          <Ionicons name="arrow-back" color={theme.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Create Poll (पोल बनाएं)</Text>
         <View style={{ width: 40 }} />
@@ -165,7 +164,7 @@ export default function ManagePoll() {
               onPress={addOptionField}
               style={[styles.addBtn, { backgroundColor: theme.primary + "1A" }]}
             >
-              <HugeiconsIcon icon={PlusSignIcon} color={theme.primary} size={14} />
+              <Ionicons name="add" color={theme.primary} size={14} />
               <Text style={{ color: theme.primary, fontSize: 11, fontWeight: "bold", marginLeft: 4 }}>Add Option</Text>
             </TouchableOpacity>
           </View>
@@ -177,7 +176,7 @@ export default function ManagePoll() {
                 <Text style={{ fontSize: 12, fontWeight: "bold", color: theme.textSecondary }}>Option #{idx + 1}</Text>
                 {options.length > 2 && (
                   <TouchableOpacity onPress={() => removeOptionField(idx)}>
-                    <HugeiconsIcon icon={Delete01Icon} color={theme.error} size={16} />
+                    <Ionicons name="trash" color={theme.error} size={16} />
                   </TouchableOpacity>
                 )}
               </View>

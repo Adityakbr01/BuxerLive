@@ -22,6 +22,17 @@ export const createStyles = (theme: Theme) =>
       height: 88,
       borderRadius: 44,
     },
+    avatarOverlay: {
+      position: 'absolute',
+      bottom: 0,
+      right: 0,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     avatarPlaceholder: {
       width: 88,
       height: 88,

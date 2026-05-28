@@ -13,20 +13,7 @@ import { useTheme } from "@/lib/theme";
 import { useAuthStore } from "@/store/authStore";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import {
-  UserIcon,
-  LicenseIcon,
-  CreditCardIcon,
-  Share01Icon,
-  BookmarkIcon,
-  Clock01Icon,
-  Camera01Icon,
-  ArrowRight01Icon,
-  Logout01Icon,
-  Sun01Icon,
-  Moon01Icon,
-} from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { fontSize, spacing, radius } from "@/constants/tokens";
 
@@ -37,7 +24,7 @@ export default function ProfileDashboardScreen() {
   const logout = useAuthStore((s) => s.logout);
 
   // Fetch the user profile (updates streak and badges)
-  const { data: profileRes, isLoading } = useQuery({
+  const { data: profileRes, isLoading, error: profileError } = useQuery({
     queryKey: ["profile"],
     queryFn: async () => {
       const res = await api.get("/user/profile");
@@ -47,6 +34,14 @@ export default function ProfileDashboardScreen() {
   });
 
   const activeUser = profileRes || user;
+
+  console.log("=== ProfileDashboard Debug ===");
+  console.log("user from store:", JSON.stringify(user, null, 2));
+  console.log("profileRes from API:", JSON.stringify(profileRes, null, 2));
+  console.log("profileError:", profileError?.message || "none");
+  console.log("activeUser:", JSON.stringify(activeUser, null, 2));
+  console.log("activeUser?.role:", activeUser?.role);
+  console.log("is admin check:", activeUser?.role === "admin" || activeUser?.role === "superadmin");
 
   const handleLogout = async () => {
     await logout();
@@ -195,7 +190,7 @@ export default function ProfileDashboardScreen() {
       <View style={[styles.optionsContainer, { backgroundColor: theme.bgCard, borderTopWidth: 1, borderBottomWidth: 1, borderColor: theme.border }]}>
         {(activeUser?.role === "admin" || activeUser?.role === "superadmin") && (
           <OptionRow
-            icon={LicenseIcon}
+            icon="shield-checkmark"
             title="🛠️ Management Dashboard (डैशबोर्ड)"
             subtitle="Manage News, Banners, Users & Payouts"
             onPress={() => router.push("/management-dashboard" as any)}
@@ -203,56 +198,56 @@ export default function ProfileDashboardScreen() {
           />
         )}
         <OptionRow
-          icon={CreditCardIcon}
+          icon="card"
           title="🪙 Wallet & Sikke"
           subtitle="Sikke balance aur UPI withdrawal"
           onPress={() => router.push("/wallet" as any)}
           theme={theme}
         />
         <OptionRow
-          icon={Share01Icon}
+          icon="share"
           title="👥 Refer & Earn"
           subtitle="Dosto ko refer karein aur ₹50 kamayein"
           onPress={() => router.push("/refer" as any)}
           theme={theme}
         />
         <OptionRow
-          icon={Camera01Icon}
+          icon="camera"
           title="📸 Khabar Bhejo"
           subtitle="Citizen journalism tip submit karein"
           onPress={() => router.push("/citizen-submit" as any)}
           theme={theme}
         />
         <OptionRow
-          icon={BookmarkIcon}
+          icon="bookmark"
           title="🔖 Saved Khabarein"
           subtitle="Saved news bookmarked list"
           onPress={() => router.push("/saved-news" as any)}
           theme={theme}
         />
         <OptionRow
-          icon={Clock01Icon}
+          icon="time"
           title="📚 Read History"
           subtitle="Aapki padhi hui khabaron ka itihaas"
           onPress={() => router.push("/read-history" as any)}
           theme={theme}
         />
         <OptionRow
-          icon={LicenseIcon}
+          icon="document-text"
           title="👤 Edit Profile"
           subtitle="Naam, bio aur settings badlein"
           onPress={() => router.push("/edit-profile" as any)}
           theme={theme}
         />
         <OptionRow
-          icon={theme.mode === "dark" ? Sun01Icon : Moon01Icon}
+          icon={theme.mode === "dark" ? "sunny" : "moon"}
           title={theme.mode === "dark" ? "☀️ Light Mode (लाइट मोड)" : "🌙 Dark Mode (डार्क मोड)"}
           subtitle={theme.mode === "dark" ? "Light theme par switch karein" : "Dark theme par switch karein"}
           onPress={() => theme.toggle()}
           theme={theme}
         />
         <OptionRow
-          icon={Logout01Icon}
+          icon="log-out"
           title="🚪 Logout"
           subtitle="Profile sign-out"
           onPress={handleLogout}
@@ -286,14 +281,14 @@ function OptionRow({ icon, title, subtitle, onPress, theme, isLast }: OptionRowP
     >
       <View style={styles.optionLeft}>
         <View style={[styles.iconBg, { backgroundColor: theme.bgSurface }]}>
-          <HugeiconsIcon icon={icon} color={theme.primary} size={20} />
+          <Ionicons name={icon} color={theme.primary} size={20} />
         </View>
         <View style={styles.optionTexts}>
           <Text style={[styles.optionTitle, { color: theme.text }]}>{title}</Text>
           <Text style={[styles.optionSubtitle, { color: theme.textSecondary }]}>{subtitle}</Text>
         </View>
       </View>
-      <HugeiconsIcon icon={ArrowRight01Icon} color={theme.neutral500} size={18} />
+      <Ionicons name="chevron-forward" color={theme.neutral500} size={18} />
     </TouchableOpacity>
   );
 }

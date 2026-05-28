@@ -1,7 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { Tabs } from "expo-router";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { Home01Icon, UserIcon, Grid02Icon, Camera01Icon } from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/lib/theme";
 import { fontSize } from "@/constants/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -54,7 +53,7 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <HugeiconsIcon icon={Home01Icon} color={color} size={size ?? 24} />
+            <Ionicons name="home" color={color} size={size ?? 24} />
           ),
         }}
       />
@@ -63,7 +62,7 @@ export default function TabLayout() {
         options={{
           title: "Categories",
           tabBarIcon: ({ color, size }) => (
-            <HugeiconsIcon icon={Grid02Icon} color={color} size={size ?? 24} />
+            <Ionicons name="grid" color={color} size={size ?? 24} />
           ),
         }}
       />
@@ -72,7 +71,7 @@ export default function TabLayout() {
         options={{
           title: "Khabar Bhejo",
           tabBarIcon: ({ color, size }) => (
-            <HugeiconsIcon icon={Camera01Icon} color={color} size={size ?? 24} />
+            <Ionicons name="camera" color={color} size={size ?? 24} />
           ),
         }}
       />
@@ -81,7 +80,7 @@ export default function TabLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
-            <HugeiconsIcon icon={UserIcon} color={color} size={size ?? 24} />
+            <Ionicons name="person" color={color} size={size ?? 24} />
           ),
         }}
       />

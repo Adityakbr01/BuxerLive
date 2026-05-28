@@ -11,6 +11,7 @@ import commentsRoutes from '@/modules/comments/comments.router'
 import pollsRoutes, { adminRouter as adminPollsRoutes } from '@/modules/polls/polls.router'
 import citizenRoutes, { adminRouter as adminCitizenRoutes } from '@/modules/citizen/citizen.router'
 
+import uploadRoutes from '@/modules/upload/upload.router'
 import { requestLogger } from '@/middlewares/requestLogger'
 import { errorHandler } from '@/middlewares/errorMiddleware'
 
@@ -31,6 +32,7 @@ app.use('/api/wallet', walletRoutes)
 app.use('/api/comments', commentsRoutes)
 app.use('/api/polls', pollsRoutes)
 app.use('/api/citizen', citizenRoutes)
+app.use('/api/upload', uploadRoutes)
 
 // Register admin routes
 app.use('/api/admin/news', adminNewsRoutes)

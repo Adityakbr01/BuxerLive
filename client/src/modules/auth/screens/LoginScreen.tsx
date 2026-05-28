@@ -1,26 +1,13 @@
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, Text } from "react-native";
 import SafeScreen from "@/components/common/SafeScreen";
 import GoogleSignInButton from "../components/GoogleSignInButton";
 import { useTheme } from "@/lib/theme";
 import { createStyles } from "../styles/login.styles";
-import { useRouter } from "expo-router";
-import { useTestLoginMutation } from "../api/auth";
 
 export default function LoginScreen() {
   const theme = useTheme();
   const { text, textSecondary, primary } = theme;
   const styles = createStyles(theme);
-  const router = useRouter();
-  const testLoginMutation = useTestLoginMutation();
-
-  const handleTestLogin = async (role: "user" | "admin" | "superadmin") => {
-    try {
-      await testLoginMutation.mutateAsync(role);
-      router.replace("/(tabs)");
-    } catch (err: any) {
-      console.error("Test login failed:", err);
-    }
-  };
 
   return (
     <SafeScreen style={styles.container}>
@@ -65,106 +52,9 @@ export default function LoginScreen() {
 
           <GoogleSignInButton />
 
-          <Text
-            style={[styles.orText, { color: textSecondary, marginBottom: 12 }]}
-          >
+          <Text style={[styles.orText, { color: textSecondary }]}>
             और भी विकल्प जल्द आ रहे हैं…
           </Text>
-
-          {/* Development Test Logins */}
-          <View style={{ marginTop: 12, alignItems: "center", width: "100%" }}>
-            <Text
-              style={{
-                fontSize: 11,
-                color: textSecondary,
-                fontWeight: "600",
-                marginBottom: 8,
-                letterSpacing: 0.5,
-              }}
-            >
-              DEV TEST DIRECT LOGINS:
-            </Text>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                gap: 10,
-                width: "100%",
-              }}
-            >
-              {testLoginMutation.isPending ? (
-                <ActivityIndicator
-                  color={primary}
-                  style={{ flex: 1, paddingVertical: 8 }}
-                />
-              ) : (
-                <>
-                  <TouchableOpacity
-                    onPress={() => handleTestLogin("user")}
-                    style={{
-                      flex: 1,
-                      backgroundColor: theme.bgSurface,
-                      borderWidth: 1,
-                      borderColor: theme.border,
-                      paddingVertical: 10,
-                      borderRadius: 10,
-                      alignItems: "center",
-                    }}
-                  >
-                    <Text
-                      style={{ color: text, fontSize: 13, fontWeight: "bold" }}
-                    >
-                      User
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleTestLogin("admin")}
-                    style={{
-                      flex: 1,
-                      backgroundColor: theme.bgSurface,
-                      borderWidth: 1,
-                      borderColor: theme.border,
-                      paddingVertical: 10,
-                      borderRadius: 10,
-                      alignItems: "center",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: primary,
-                        fontSize: 13,
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Admin
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleTestLogin("superadmin")}
-                    style={{
-                      flex: 1,
-                      backgroundColor: theme.bgSurface,
-                      borderWidth: 1,
-                      borderColor: theme.border,
-                      paddingVertical: 10,
-                      borderRadius: 10,
-                      alignItems: "center",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: theme.success,
-                        fontSize: 13,
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Super
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-          </View>
         </View>
 
         <View style={styles.footer}>

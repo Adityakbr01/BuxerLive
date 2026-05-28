@@ -38,6 +38,11 @@ const envSchema = zod.object({
   CLOUDINARY_API_KEY: zod.string().optional(),
   CLOUDINARY_API_SECRET: zod.string().optional(),
 
+  // ImageKit
+  IMAGEKIT_PUBLIC_KEY: zod.string().optional(),
+  IMAGEKIT_PRIVATE_KEY: zod.string().optional(),
+  IMAGEKIT_URL_ENDPOINT: zod.string().optional(),
+
   // Firebase (FCM)
   FIREBASE_PROJECT_ID: zod.string().optional(),
   FIREBASE_CLIENT_EMAIL: zod.string().optional(),

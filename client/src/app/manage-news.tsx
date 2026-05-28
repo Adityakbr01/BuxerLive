@@ -9,15 +9,16 @@ import {
   StyleSheet,
   Alert,
   Switch,
+  Image,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@/lib/theme";
 import SafeScreen from "@/components/common/SafeScreen";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
-import { HugeiconsIcon } from "@hugeicons/react-native";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { fontSize, spacing, radius } from "@/constants/tokens";
+import { useImageUpload } from "@/lib/hooks/useImageUpload";
 
 const CATEGORIES = [
   "local",
@@ -52,6 +53,8 @@ export default function ManageNews() {
   const [area, setArea] = useState("");
   const [tagsStr, setTagsStr] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+
+  const imageUpload = useImageUpload();
 
   const [isPublished, setIsPublished] = useState(false);
   const [isBreaking, setIsBreaking] = useState(false);
@@ -160,7 +163,7 @@ export default function ManageNews() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <HugeiconsIcon icon={ArrowLeft01Icon} color={theme.text} size={24} />
+          <Ionicons name="arrow-back" color={theme.text} size={24} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>
           {isEditMode ? "Edit News (बदलें)" : "Create News (लिखें)"}
@@ -288,16 +291,51 @@ export default function ManageNews() {
             />
           </View>
 
-          {/* Image URL */}
+          {/* Featured Image */}
           <View style={styles.inputField}>
-            <Text style={[styles.label, { color: theme.text }]}>Featured Image URL</Text>
-            <TextInput
-              style={[styles.input, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
-              value={imageUrl}
-              onChangeText={setImageUrl}
-              placeholder="Paste image web link (https://...)"
-              placeholderTextColor={theme.neutral500}
-            />
+            <Text style={[styles.label, { color: theme.text }]}>Featured Image</Text>
+            {imageUrl ? (
+              <View style={styles.imagePreviewWrapper}>
+                <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                <TouchableOpacity
+                  style={styles.imageRemoveBtn}
+                  onPress={() => setImageUrl("")}
+                >
+                  <Ionicons name="close-circle" size={24} color="#FF3B30" />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            <View style={styles.imageUploadRow}>
+              <TouchableOpacity
+                style={[styles.imageUploadBtn, { borderColor: theme.border }]}
+                onPress={async () => {
+                  const result = await imageUpload.pickAndUpload()
+                  if (result?.url) setImageUrl(result.url)
+                }}
+                disabled={imageUpload.uploading}
+              >
+                {imageUpload.uploading ? (
+                  <ActivityIndicator size="small" color={theme.primary} />
+                ) : (
+                  <>
+                    <Ionicons name="image-outline" size={20} color={theme.primary} />
+                    <Text style={[styles.imageUploadText, { color: theme.primary }]}>Upload</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+              <TextInput
+                style={[styles.input, styles.imageUrlInput, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
+                value={imageUrl}
+                onChangeText={setImageUrl}
+                placeholder="Or paste URL..."
+                placeholderTextColor={theme.neutral500}
+              />
+            </View>
+            {imageUpload.error ? (
+              <Text style={{ color: "#FF3B30", fontSize: fontSize.caption, marginTop: 4 }}>
+                {imageUpload.error}
+              </Text>
+            ) : null}
           </View>
 
           {/* Configuration Switches */}
@@ -451,5 +489,44 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: fontSize.body,
     fontWeight: "bold",
+  },
+  imagePreviewWrapper: {
+    position: "relative",
+    marginBottom: spacing[2],
+  },
+  imagePreview: {
+    width: "100%",
+    height: 180,
+    borderRadius: radius.md,
+    resizeMode: "cover",
+  },
+  imageRemoveBtn: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    borderRadius: 12,
+  },
+  imageUploadRow: {
+    flexDirection: "row",
+    gap: spacing[2],
+    alignItems: "center",
+  },
+  imageUploadBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    height: 40,
+    paddingHorizontal: spacing[3],
+    borderStyle: "dashed",
+  },
+  imageUploadText: {
+    fontSize: fontSize.caption,
+    fontWeight: "600",
+  },
+  imageUrlInput: {
+    flex: 1,
   },
 });

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
+import { signOutGoogle } from '../utils/oauth'
 
 export function useGoogleLoginMutation() {
   const login = useAuthStore((s) => s.login)
@@ -56,24 +57,9 @@ export function useLogoutMutation() {
       await api.post('/auth/logout')
     },
     onSettled: () => {
+      signOutGoogle()
       logout()
       queryClient.removeQueries({ queryKey: ['profile'] })
-    },
-  })
-}
-
-export function useTestLoginMutation() {
-  const login = useAuthStore((s) => s.login)
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async (role: 'user' | 'admin' | 'superadmin') => {
-      const { data } = await api.post('/auth/test-login', { role })
-      return data.data ?? data
-    },
-    onSuccess: (result) => {
-      login(result.token, result.refreshToken, result.user)
-      queryClient.setQueryData(['profile'], result.user)
     },
   })
 }
