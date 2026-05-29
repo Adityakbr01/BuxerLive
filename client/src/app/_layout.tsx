@@ -9,6 +9,7 @@ import { ThemeProvider, useTheme } from "@/lib/theme";
 import { useAuthStore } from "@/store/authStore";
 import { useAuthNavigation } from "@/modules/auth/hooks/useAuth";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { initializeMobileAds } from "@/lib/mobileAds";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -46,6 +47,12 @@ function ThemedStatusBar() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    initializeMobileAds().catch((error) => {
+      console.warn("Mobile Ads failed to initialize:", error);
+    });
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

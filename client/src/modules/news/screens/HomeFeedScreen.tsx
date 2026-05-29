@@ -5,8 +5,9 @@ import { useTheme } from "@/lib/theme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
+  FlatList,
   Image,
   RefreshControl,
   ScrollView,
@@ -15,30 +16,40 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useBreakingNewsQuery, useNewsByCategoryQuery, useNewsFeedQuery, useTrendingNewsQuery } from "../api/news";
+import {
+  useBreakingNewsQuery,
+  useNewsByCategoryQuery,
+  useNewsFeedQuery,
+  useTrendingNewsQuery,
+} from "../api/news";
 import BreakingMarquee from "../components/BreakingMarquee";
 import CategoryChips from "../components/CategoryChips";
 import FeedHeader from "../components/FeedHeader";
 import HomeSkeleton from "../components/HomeSkeleton";
+import NewsBannerAd from "../components/BannerAd";
 import NewsCard from "../components/NewsCard";
 import PollCard from "../components/PollCard";
 import TopNewsCarousel from "../components/TopNewsCarousel";
 import { createStyles } from "../styles/homeFeed.styles";
-import type { NewsCategory } from "../utils/types";
+import type { NewsCategory, NewsItem } from "../utils/types";
+
+type FeedRow =
+  | { type: "news"; key: string; item: NewsItem; index: number }
+  | { type: "ad"; key: string }
+  | { type: "poll"; key: string };
 
 export default function HomeFeedScreen() {
   const theme = useTheme();
   const styles = createStyles(theme);
   const router = useRouter();
   const queryClient = useQueryClient();
-  
+
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isCategoryLoading, setIsCategoryLoading] = useState(false);
 
-  // Queries
-  const { data: breakingRes, isLoading: isBreakingLoading } = useBreakingNewsQuery();
-  const { data: trendingRes, isLoading: isTrendingLoading } = useTrendingNewsQuery();
+  const { data: breakingRes } = useBreakingNewsQuery();
+  const { data: trendingRes } = useTrendingNewsQuery();
   const { data: feedRes, isLoading: isFeedLoading } = useNewsFeedQuery();
   const { data: catRes, isLoading: isCatLoading } = useNewsByCategoryQuery(selectedCategory);
 
@@ -52,16 +63,33 @@ export default function HomeFeedScreen() {
 
   const breakingList = breakingRes || [];
   const trendingList = trendingRes || [];
-  const feedList = selectedCategory
-    ? (catRes?.items || [])
-    : (feedRes?.items || []);
+  const feedList = selectedCategory ? catRes?.items || [] : feedRes?.items || [];
   const pollItem = activePolls && activePolls.length > 0 ? activePolls[0] : undefined;
+  const showSkeleton = Boolean(isCategoryLoading || isFeedLoading || (selectedCategory && isCatLoading));
 
+  const feedRows = useMemo<FeedRow[]>(() => {
+    const rows: FeedRow[] = [];
+
+    feedList.forEach((item, index) => {
+      rows.push({ type: "news", key: `news-${item._id}`, item, index });
+
+      const shouldInsertAd = __DEV__ ? index === 1 : (index + 1) % 2 === 0;
+
+      if (shouldInsertAd) {
+        rows.push({ type: "ad", key: `ad-after-${item._id}` });
+      }
+
+      if (index === 1 && pollItem) {
+        rows.push({ type: "poll", key: "poll-active" });
+      }
+    });
+
+    return rows;
+  }, [feedList, pollItem]);
 
   const handleCategorySelect = (category: NewsCategory | null) => {
     setIsCategoryLoading(true);
     setSelectedCategory(category);
-    // Simulate minor network/loading latency for premium visual shimmer feedback
     setTimeout(() => {
       setIsCategoryLoading(false);
     }, 450);
@@ -79,27 +107,29 @@ export default function HomeFeedScreen() {
     }
   }, [isRefreshing, queryClient]);
 
-  const showSkeleton = isCategoryLoading || isFeedLoading || (selectedCategory && isCatLoading);
-
   return (
     <SafeScreen edges={["top", "left", "right"]}>
-      {/* 1. Sticky Brand Header */}
       <FeedHeader
         notificationCount={3}
         onSearchPress={() => router.push("/search" as any)}
         onNotificationsPress={() => router.push("/notifications" as any)}
       />
 
-      {/* 2. Scrolling Breaking News Ticker */}
       <BreakingMarquee
         items={breakingList}
         onPressItem={(slug) => router.push(`/news/${slug}` as any)}
       />
 
       <View style={localStyles.container}>
-        <ScrollView
+        <FlatList
           style={localStyles.container}
+          data={showSkeleton ? [] : feedRows}
+          keyExtractor={(item) => item.key}
           showsVerticalScrollIndicator={false}
+          removeClippedSubviews={false}
+          initialNumToRender={5}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -107,97 +137,87 @@ export default function HomeFeedScreen() {
               tintColor={theme.primary}
             />
           }
-        >
-          {/* Featured Hero Carousel Banner */}
-          <TopNewsCarousel />
+          ListHeaderComponent={
+            <>
+              <TopNewsCarousel />
 
-          {/* 3. Trending Today Section */}
-          <View style={{ marginBottom: spacing[5] }}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>🔥 Trending Today</Text>
-              <TouchableOpacity onPress={() => router.push("/news/trending" as any)}>
-                <Text style={styles.sectionLink}>See all</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.trendingScroll}
-            >
-              {trendingList.slice(0, 5).map((item, index) => (
-                <TouchableOpacity
-                  key={item._id}
-                  style={styles.trendingCard}
-                  onPress={() => router.push(`/news/${item.slug}` as any)}
+              <View style={{ marginBottom: spacing[5] }}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>Trending Today</Text>
+                  <TouchableOpacity onPress={() => router.push("/news/trending" as any)}>
+                    <Text style={styles.sectionLink}>See all</Text>
+                  </TouchableOpacity>
+                </View>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.trendingScroll}
                 >
-                  {/* Rank circle with metallic gradients */}
-                  {index < 3 ? (
-                    <LinearGradient
-                      colors={
-                        index === 0
-                          ? ['#FFDF00', '#FFA500'] // Gold
-                          : index === 1
-                          ? ['#F0F0F0', '#B0B0B0'] // Silver
-                          : ['#D2691E', '#8B4513'] // Bronze
-                      }
-                      style={styles.trendingRankBadge}
+                  {trendingList.slice(0, 5).map((item, index) => (
+                    <TouchableOpacity
+                      key={item._id}
+                      style={styles.trendingCard}
+                      onPress={() => router.push(`/news/${item.slug}` as any)}
                     >
-                      <Text style={styles.trendingRankText}>{index + 1}</Text>
-                    </LinearGradient>
-                  ) : (
-                    <View style={[styles.trendingRankBadge, { backgroundColor: theme.primary }]}>
-                      <Text style={styles.trendingRankText}>{index + 1}</Text>
-                    </View>
-                  )}
+                      {index < 3 ? (
+                        <LinearGradient
+                          colors={
+                            index === 0
+                              ? ["#FFDF00", "#FFA500"]
+                              : index === 1
+                              ? ["#F0F0F0", "#B0B0B0"]
+                              : ["#D2691E", "#8B4513"]
+                          }
+                          style={styles.trendingRankBadge}
+                        >
+                          <Text style={styles.trendingRankText}>{index + 1}</Text>
+                        </LinearGradient>
+                      ) : (
+                        <View style={[styles.trendingRankBadge, { backgroundColor: theme.primary }]}>
+                          <Text style={styles.trendingRankText}>{index + 1}</Text>
+                        </View>
+                      )}
 
-                  {/* Tiny Thumbnail */}
-                  {item.featuredImage?.url && (
-                    <Image source={{ uri: item.featuredImage.url }} style={styles.trendingImage} />
-                  )}
+                      {item.featuredImage?.url && (
+                        <Image source={{ uri: item.featuredImage.url }} style={styles.trendingImage} />
+                      )}
 
-                  {/* Card text content */}
-                  <View style={styles.trendingContent}>
-                    <Text style={[styles.trendingCardCategory, { color: theme.primary }]}>
-                      {item.category}
-                    </Text>
-                    <Text
-                      style={[styles.trendingCardTitle, { color: theme.text }]}
-                      numberOfLines={2}
-                    >
-                      {item.titleHindi || item.title}
-                    </Text>
-                    <Text style={[styles.trendingCardViews, { color: theme.neutral500 }]}>
-                      👁 {item.views ? item.views.toLocaleString("en-IN") : "1.2k"} views
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
+                      <View style={styles.trendingContent}>
+                        <Text style={[styles.trendingCardCategory, { color: theme.primary }]}>
+                          {item.category}
+                        </Text>
+                        <Text
+                          style={[styles.trendingCardTitle, { color: theme.text }]}
+                          numberOfLines={2}
+                        >
+                          {item.titleHindi || item.title}
+                        </Text>
+                        <Text style={[styles.trendingCardViews, { color: theme.neutral500 }]}>
+                          {item.views ? item.views.toLocaleString("en-IN") : "1.2k"} views
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
 
-          {/* 4. Horizontal Category Chips */}
-          <CategoryChips
-            selected={selectedCategory}
-            onSelect={handleCategorySelect}
-          />
+              <CategoryChips selected={selectedCategory} onSelect={handleCategorySelect} />
+            </>
+          }
+          ListEmptyComponent={showSkeleton ? <HomeSkeleton /> : null}
+          renderItem={({ item }) => {
+            if (item.type === "ad") {
+              return <NewsBannerAd />;
+            }
 
-          {/* 5. Vertical News Feed Stream */}
-          {showSkeleton ? (
-            <HomeSkeleton />
-          ) : (
-            <View style={{ paddingBottom: 24 }}>
-              {feedList.map((item, idx) => (
-                <React.Fragment key={item._id}>
-                  <NewsCard item={item} />
-                  {/* Interspersed Poll widget */}
-                  {idx === 1 && pollItem && (
-                    <PollCard poll={pollItem} />
-                  )}
-                </React.Fragment>
-              ))}
-            </View>
-          )}
-        </ScrollView>
+            if (item.type === "poll") {
+              return pollItem ? <PollCard poll={pollItem} /> : null;
+            }
+
+            return <NewsCard item={item.item} />;
+          }}
+          contentContainerStyle={{ paddingBottom: 24 }}
+        />
       </View>
     </SafeScreen>
   );

@@ -81,6 +81,14 @@ module.exports = {
         },
       ],
       "expo-secure-store",
+      "@react-native-google-signin/google-signin",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-5658309334053238~5894239944",
+          "iosAppId": "ca-app-pub-5658309334053238~5894239944",
+        },
+      ],
     ],
 
     experiments: {
