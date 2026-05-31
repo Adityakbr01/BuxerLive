@@ -81,6 +81,7 @@ module.exports = {
         },
       ],
       "expo-secure-store",
+      "expo-location",
       "@react-native-google-signin/google-signin",
       [
         "react-native-google-mobile-ads",

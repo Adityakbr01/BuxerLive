@@ -15,7 +15,9 @@ export interface IUser extends Document {
   wallet: { coins: number; withdrawn: number; pending: number }
   fcmToken?: string
   refreshTokenHash?: string
-  notificationPreferences: { breaking: boolean; local: boolean; dailyDigest: boolean; weeklyRecap: boolean; badgeEarned: boolean; referralBonus: boolean }
+  notificationPreferences: { breaking: boolean; local: boolean; dailyDigest: boolean; weeklyRecap: boolean; badgeEarned: boolean; referralBonus: boolean; reportUpdates: boolean; reportComments: boolean; nearbyReports: boolean }
+  reportReputation: { level: 'citizen' | 'contributor' | 'reporter' | 'community_leader' | 'trusted_verifier'; totalReports: number; totalResolved: number; totalUpvotesReceived: number; totalHelpfulComments: number; totalVerifications: number; experiencePoints: number }
+  followedReports: mongoose.Types.ObjectId[]
   isActive: boolean; isBanned: boolean; banReason?: string; lastLogin?: Date; joinedAt: Date
 }
 
@@ -40,7 +42,9 @@ const UserSchema = new Schema<IUser>(
     wallet: { coins: { type: Number, default: 0 }, withdrawn: { type: Number, default: 0 }, pending: { type: Number, default: 0 } },
     fcmToken: String,
     refreshTokenHash: { type: String, select: false },
-    notificationPreferences: { breaking: { type: Boolean, default: true }, local: { type: Boolean, default: true }, dailyDigest: { type: Boolean, default: true }, weeklyRecap: { type: Boolean, default: true }, badgeEarned: { type: Boolean, default: true }, referralBonus: { type: Boolean, default: true } },
+    notificationPreferences: { breaking: { type: Boolean, default: true }, local: { type: Boolean, default: true }, dailyDigest: { type: Boolean, default: true }, weeklyRecap: { type: Boolean, default: true }, badgeEarned: { type: Boolean, default: true }, referralBonus: { type: Boolean, default: true }, reportUpdates: { type: Boolean, default: true }, reportComments: { type: Boolean, default: true }, nearbyReports: { type: Boolean, default: true } },
+    reportReputation: { level: { type: String, enum: ['citizen', 'contributor', 'reporter', 'community_leader', 'trusted_verifier'], default: 'citizen' }, totalReports: { type: Number, default: 0 }, totalResolved: { type: Number, default: 0 }, totalUpvotesReceived: { type: Number, default: 0 }, totalHelpfulComments: { type: Number, default: 0 }, totalVerifications: { type: Number, default: 0 }, experiencePoints: { type: Number, default: 0 } },
+    followedReports: [{ type: Schema.Types.ObjectId, ref: 'Report' }],
     isActive: { type: Boolean, default: true }, isBanned: { type: Boolean, default: false },
     banReason: String, lastLogin: Date, joinedAt: { type: Date, default: Date.now },
   },

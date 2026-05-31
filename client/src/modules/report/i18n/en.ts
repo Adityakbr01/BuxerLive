@@ -1,0 +1,15 @@
+export const en = {
+  report: { title: 'Community Reports', create: 'New Report', edit: 'Edit Report', detail: 'Report Details' },
+  feed: { all: 'All', myArea: 'My Area', trending: 'Trending', nearby: 'Nearby', newest: 'Newest', sort: 'Sort' },
+  status: { open: 'Open', under_review: 'Under Review', in_progress: 'In Progress', resolved: 'Resolved', closed: 'Closed', rejected: 'Rejected' },
+  category: { title: 'Category', subCategory: 'Sub Category' },
+  form: { title: 'Title', titleHi: 'Title (Hindi)', description: 'Description', descriptionHi: 'Description (Hindi)', photos: 'Photos', video: 'Video URL', anonymous: 'Post anonymously', submit: 'Submit Report', location: 'Location', tags: 'Tags', district: 'District', area: 'Area / Locality' },
+  thread: { comment: 'Comment', reply: 'Reply', edit: 'Edit', delete: 'Delete', like: 'Like', noComments: 'No comments yet. Start the discussion.' },
+  vote: { upvote: 'Support', downvote: 'Downvote', score: 'Score', verify: 'Verify', follow: 'Follow', following: 'Following', share: 'Share' },
+  verify: { citizen_reported: 'Citizen Reported', community_verified: 'Community Verified', moderator_verified: 'Moderator Verified', officially_verified: 'Officially Verified' },
+  user: { level: 'Level', xp: 'XP', reports: 'Reports', resolved: 'Resolved' },
+  statusHistory: 'Status History',
+  map: { showList: 'Show List', showMap: 'Show Map', loading: 'Loading map...' },
+  empty: { noReports: 'No reports found', createFirst: 'Be the first to report an issue!' },
+  filters: { all: 'All', open: 'Open', resolved: 'Resolved' },
+}

@@ -1,5 +1,5 @@
 import CitizenSubmitScreen from "@/modules/Citizen/screens/citizen-submit";
 
-export default function CitizenTab() {
+export default function CitizenSubmitRoute() {
   return <CitizenSubmitScreen />;
 }

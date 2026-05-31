@@ -53,7 +53,7 @@ export default function CitizenSubmitScreen() {
     },
     (msg) => {
       setAlertProps({ title: "Error", message: msg, type: "error" });
-    }
+    },
   );
 
   const handlePickImage = async () => {
@@ -111,7 +111,9 @@ export default function CitizenSubmitScreen() {
             <Text style={[styles.guestTitle, { color: theme.text }]}>
               Login Required
             </Text>
-            <Text style={[styles.guestSubtitle, { color: theme.textSecondary }]}>
+            <Text
+              style={[styles.guestSubtitle, { color: theme.textSecondary }]}
+            >
               Please login to submit citizen news and earn rewards
             </Text>
             <View style={styles.guestButtonWrapper}>
@@ -140,7 +142,13 @@ export default function CitizenSubmitScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View
-          style={[s.infoBanner, { backgroundColor: theme.primary + "1A", borderColor: theme.primary }]}
+          style={[
+            s.infoBanner,
+            {
+              backgroundColor: theme.primary + "1A",
+              borderColor: theme.primary,
+            },
+          ]}
         >
           <Text style={[s.infoTitle, { color: theme.primary }]}>
             Apni Awaaz Uthayein! 📣

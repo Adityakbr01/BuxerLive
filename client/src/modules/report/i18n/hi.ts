@@ -1,0 +1,15 @@
+export const hi: Record<string, any> = {
+  report: { title: 'सामुदायिक रिपोर्ट', create: 'नई रिपोर्ट', edit: 'रिपोर्ट संपादित करें', detail: 'रिपोर्ट विवरण' },
+  feed: { all: 'सभी', myArea: 'मेरा क्षेत्र', trending: 'ट्रेंडिंग', nearby: 'आस-पास', newest: 'नवीनतम', sort: 'क्रमबद्ध करें' },
+  status: { open: 'खुला', under_review: 'समीक्षाधीन', in_progress: 'प्रगति पर', resolved: 'हल हो गया', closed: 'बंद', rejected: 'अस्वीकृत' },
+  category: { title: 'श्रेणी', subCategory: 'उपश्रेणी' },
+  form: { title: 'शीर्षक', titleHi: 'शीर्षक (हिंदी)', description: 'विवरण', descriptionHi: 'विवरण (हिंदी)', photos: 'फ़ोटो', video: 'वीडियो URL', anonymous: 'गुमनाम रूप से पोस्ट करें', submit: 'रिपोर्ट सबमिट करें', location: 'स्थान', tags: 'टैग', district: 'ज़िला', area: 'क्षेत्र / इलाका' },
+  thread: { comment: 'टिप्पणी', reply: 'जवाब दें', edit: 'संपादित करें', delete: 'हटाएं', like: 'पसंद करें', noComments: 'अभी तक कोई टिप्पणी नहीं। चर्चा शुरू करें।' },
+  vote: { upvote: 'समर्थन', downvote: 'अस्वीकार', score: 'स्कोर', verify: 'सत्यापित', follow: 'फ़ॉलो करें', following: 'फ़ॉलो किया', share: 'शेयर करें' },
+  verify: { citizen_reported: 'नागरिक द्वारा रिपोर्ट', community_verified: 'समुदाय द्वारा सत्यापित', moderator_verified: 'मॉडरेटर द्वारा सत्यापित', officially_verified: 'आधिकारिक रूप से सत्यापित' },
+  user: { level: 'स्तर', xp: 'अनुभव अंक', reports: 'रिपोर्ट', resolved: 'हल किया' },
+  statusHistory: 'स्थिति इतिहास',
+  map: { showList: 'सूची दिखाएं', showMap: 'मानचित्र दिखाएं', loading: 'मानचित्र लोड हो रहा है...' },
+  empty: { noReports: 'कोई रिपोर्ट नहीं मिली', createFirst: 'किसी समस्या की रिपोर्ट करने वाले पहले व्यक्ति बनें!' },
+  filters: { all: 'सभी', open: 'खुला', resolved: 'हल हो गया' },
+}

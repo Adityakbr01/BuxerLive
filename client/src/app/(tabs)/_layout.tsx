@@ -2,6 +2,7 @@ import { Platform, StyleSheet, View, type ColorValue } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/lib/theme";
+import { useAuthStore } from "@/store/authStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TAB_CONTENT_HEIGHT = 58;
@@ -10,6 +11,9 @@ const ICON_TOUCH_SIZE = 44;
 export default function TabLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const canAccessCitizen = isAuthenticated && !isLoading;
 
   const bottomPadding =
     insets.bottom > 0 ? insets.bottom : Platform.OS === "ios" ? 14 : 8;
@@ -20,20 +24,22 @@ export default function TabLayout() {
       activeName: keyof typeof Ionicons.glyphMap,
       inactiveName: keyof typeof Ionicons.glyphMap,
     ) =>
-    ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-      <View
-        style={[
-          styles.iconShell,
-          focused && { backgroundColor: `${theme.primary}18` },
-        ]}
-      >
-        <Ionicons
-          name={focused ? activeName : inactiveName}
-          color={color}
-          size={focused ? 25 : 24}
-        />
-      </View>
-    );
+    function TabBarIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
+      return (
+        <View
+          style={[
+            styles.iconShell,
+            focused && { backgroundColor: `${theme.primary}18` },
+          ]}
+        >
+          <Ionicons
+            name={focused ? activeName : inactiveName}
+            color={color}
+            size={focused ? 25 : 24}
+          />
+        </View>
+      );
+    };
 
   return (
     <Tabs
@@ -88,7 +94,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="citizen"
         options={{
-          title: "Khabar Bhejo",
+          title: "Citizen Hub",
+          href: canAccessCitizen ? undefined : null,
           tabBarIcon: renderIcon("camera", "camera-outline"),
         }}
       />

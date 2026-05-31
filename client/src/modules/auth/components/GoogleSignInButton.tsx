@@ -1,4 +1,10 @@
-import { Pressable, Text, ActivityIndicator, StyleSheet } from "react-native";
+import {
+  Pressable,
+  Text,
+  ActivityIndicator,
+  StyleSheet,
+  View,
+} from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useGoogleSignIn } from "../utils/oauth";
 import { useTheme } from "@/lib/theme";
@@ -48,12 +54,12 @@ export default function GoogleSignInButton() {
       {isLoading ? (
         <ActivityIndicator color={text} size="small" />
       ) : (
-        <>
+        <View style={styles.content}>
           <GoogleIcon size={20} />
           <Text style={[styles.buttonText, { color: text }]}>
             Google se Login
           </Text>
-        </>
+        </View>
       )}
     </Pressable>
   );
@@ -73,6 +79,13 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
+  },
+  content: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
   },
   buttonText: {
     fontSize: 15,
