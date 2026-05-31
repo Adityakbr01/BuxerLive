@@ -68,10 +68,10 @@ export async function voteOnPoll(pollId: string, optionIndex: number, userId: st
     poll.totalVotes += 1
     await poll.save({ session })
 
-    // Award voter with 1 coin
+    // Award voter with coins
     const user = await User.findById(userId)
     if (user) {
-      user.wallet.coins += 1
+      user.wallet.coins += poll.coinsReward
       await user.save({ session })
 
       await CoinTransaction.create(
@@ -79,8 +79,8 @@ export async function voteOnPoll(pollId: string, optionIndex: number, userId: st
           {
             userId: user._id,
             type: 'earned',
-            amount: 1,
-            description: 'Voted on poll',
+            amount: poll.coinsReward,
+            description: `Voted on poll (${poll.coinsReward} coin)`,
             reference: String(poll._id),
             balance: user.wallet.coins,
           },
@@ -110,6 +110,48 @@ export async function voteOnPoll(pollId: string, optionIndex: number, userId: st
 }
 
 /**
+ * Gets a single poll by ID (admin)
+ */
+export async function getPollById(pollId: string) {
+  const poll = await Poll.findById(pollId)
+  if (!poll) {
+    throw new ApiError({ statusCode: 404, message: 'Poll not found' })
+  }
+  return poll
+}
+
+/**
+ * Updates a poll (admin)
+ */
+export async function updatePoll(pollId: string, data: Partial<IPoll>) {
+  const poll = await Poll.findById(pollId)
+  if (!poll) {
+    throw new ApiError({ statusCode: 404, message: 'Poll not found' })
+  }
+
+  if (data.question !== undefined) poll.question = data.question
+  if (data.questionHindi !== undefined) poll.questionHindi = data.questionHindi
+  if (data.isActive !== undefined) poll.isActive = data.isActive
+  if (data.coinsReward !== undefined) poll.coinsReward = data.coinsReward
+  if (data.expiresAt !== undefined) poll.expiresAt = new Date(data.expiresAt)
+  if (data.options !== undefined && data.options.length >= 2) {
+    // Only allow updating options if no votes have been cast
+    const hasVotes = poll.options.some((opt) => opt.votes > 0)
+    if (hasVotes) {
+      throw new ApiError({ statusCode: 400, message: 'Cannot update options after voting has started' })
+    }
+    poll.options = data.options.map((opt) => ({
+      text: opt.text,
+      textHindi: opt.textHindi,
+      votes: 0,
+      voters: [],
+    })) as any
+  }
+
+  return poll.save()
+}
+
+/**
  * Admin creates a new poll
  */
 export async function createPoll(data: Partial<IPoll>) {
@@ -135,6 +177,7 @@ export async function createPoll(data: Partial<IPoll>) {
     createdBy: data.createdBy,
     expiresAt,
     isActive: true,
+    coinsReward: data.coinsReward ?? 1,
   })
 }
 

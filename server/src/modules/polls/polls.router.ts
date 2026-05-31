@@ -12,7 +12,9 @@ router.post('/:id/vote', authMiddleware, pollsController.vote)
 
 // Super Admin paths
 adminRouter.get('/all-polls', authMiddleware, superAdminMiddleware, pollsController.getAllPolls)
+adminRouter.get('/:id', authMiddleware, superAdminMiddleware, pollsController.getPoll)
 adminRouter.post('/', authMiddleware, superAdminMiddleware, pollsController.create)
+adminRouter.put('/:id', authMiddleware, superAdminMiddleware, pollsController.update)
 adminRouter.delete('/:id', authMiddleware, superAdminMiddleware, pollsController.remove)
 
 export { adminRouter }

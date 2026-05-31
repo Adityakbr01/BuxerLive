@@ -56,9 +56,12 @@ export async function getSubmissionDetails(submissionId: string, userId: string,
  * Admin: Get all pending submissions
  */
 export async function getPendingSubmissions() {
-  return CitizenSubmission.find({ status: { $in: ['pending', 'reviewing'] } })
+  const submissions = await CitizenSubmission.find({ status: { $in: ['pending', 'reviewing'] } })
     .populate('userId', 'name email avatar')
     .sort({ createdAt: 1 })
+
+  // Filter out submissions whose referenced user no longer exists
+  return submissions.filter((s) => s.userId != null)
 }
 
 /**
@@ -86,26 +89,28 @@ export async function reviewSubmission(submissionId: string, adminId: string, st
       const rewardCoins = 75 // 75 coins on approved tip
       submission.coinsAwarded = rewardCoins
 
-      // Award coins to user
-      const user = await User.findById(submission.userId)
-      if (user) {
-        user.wallet.coins += rewardCoins
-        await user.save({ session })
+      if (submission.userId) {
+        // Award coins to user
+        const user = await User.findById(submission.userId)
+        if (user) {
+          user.wallet.coins += rewardCoins
+          await user.save({ session })
 
-        // Create coin transaction log
-        await CoinTransaction.create(
-          [
-            {
-              userId: user._id,
-              type: 'earned',
-              amount: rewardCoins,
-              description: `Citizen news tip approved: "${submission.title.substring(0, 30)}..."`,
-              reference: String(submission._id),
-              balance: user.wallet.coins,
-            },
-          ],
-          { session },
-        )
+          // Create coin transaction log
+          await CoinTransaction.create(
+            [
+              {
+                userId: user._id,
+                type: 'earned',
+                amount: rewardCoins,
+                description: `Citizen news tip approved: "${submission.title.substring(0, 30)}..."`,
+                reference: String(submission._id),
+                balance: user.wallet.coins,
+              },
+            ],
+            { session },
+          )
+        }
       }
 
       // Convert to News item
@@ -144,7 +149,7 @@ export async function reviewSubmission(submissionId: string, adminId: string, st
     session.endSession()
 
     // Award CITIZEN_REPORTER badge if approved
-    if (status === 'approved') {
+    if (status === 'approved' && submission.userId) {
       try {
         await awardBadge(String(submission.userId), 'CITIZEN_REPORTER')
       } catch (badgeErr) {
@@ -153,13 +158,15 @@ export async function reviewSubmission(submissionId: string, adminId: string, st
     }
 
     // Notify user
-    await sendToUser(String(submission.userId), {
-      title: status === 'approved' ? '🎉 Khabar Approved!' : '❌ Khabar Rejected',
-      body: status === 'approved'
-        ? `Aapki khabar approved ho gayi hai! +75 coins reward mila.`
-        : `Aapki khabar reject ho gayi hai: ${reviewNote || 'criteria match nahi hua'}`,
-      data: { type: 'CITIZEN_SUBMISSION_REVIEW', status },
-    })
+    if (submission.userId) {
+      await sendToUser(String(submission.userId), {
+        title: status === 'approved' ? '🎉 Khabar Approved!' : '❌ Khabar Rejected',
+        body: status === 'approved'
+          ? `Aapki khabar approved ho gayi hai! +75 coins reward mila.`
+          : `Aapki khabar reject ho gayi hai: ${reviewNote || 'criteria match nahi hua'}`,
+        data: { type: 'CITIZEN_SUBMISSION_REVIEW', status },
+      })
+    }
 
     logger.info(`Citizen submission ${submissionId} reviewed by admin ${adminId}: ${status}`)
     return submission
@@ -170,3 +177,18 @@ export async function reviewSubmission(submissionId: string, adminId: string, st
     throw new ApiError({ statusCode: 500, message: err.message || 'Failed to review citizen submission' })
   }
 }
+
+/**
+ * Admin: Get details of a citizen journalism submission
+ */
+export async function getSubmissionDetailsForAdmin(submissionId: string) {
+  const submission = await CitizenSubmission.findById(submissionId)
+    .populate('userId', 'name email avatar')
+
+  if (!submission) {
+    throw new ApiError({ statusCode: 404, message: 'Submission not found' })
+  }
+
+  return submission
+}
+

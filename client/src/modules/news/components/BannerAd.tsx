@@ -25,63 +25,63 @@ export default function NewsBannerAd() {
   useEffect(() => {
     let isMounted = true;
 
-    console.log("[AdMob:banner] mount", {
-      instanceId,
-      platform: Platform.OS,
-      isDev: __DEV__,
-      isUsingTestUnit: IS_USING_TEST_BANNER_AD_UNIT_ID,
-      unitId: BANNER_AD_UNIT_ID,
-      hasUnitId: HAS_BANNER_AD_UNIT_ID,
-      size: BannerAdSize.BANNER,
-    });
+    // console.log("[AdMob:banner] mount", {
+    //   instanceId,
+    //   platform: Platform.OS,
+    //   isDev: __DEV__,
+    //   isUsingTestUnit: IS_USING_TEST_BANNER_AD_UNIT_ID,
+    //   unitId: BANNER_AD_UNIT_ID,
+    //   hasUnitId: HAS_BANNER_AD_UNIT_ID,
+    //   size: BannerAdSize.BANNER,
+    // });
 
     initializeMobileAds()
       .then(() => {
-        console.log("[AdMob:banner] mobile ads ready", { instanceId });
+        // console.log("[AdMob:banner] mobile ads ready", { instanceId });
         if (isMounted) {
           setIsMobileAdsReady(true);
         }
       })
       .catch((error) => {
-        console.warn("[AdMob:banner] skipped: Mobile Ads failed to initialize", {
-          instanceId,
-          error: normalizeAdError(error),
-        });
+        // console.warn("[AdMob:banner] skipped: Mobile Ads failed to initialize", {
+        //   instanceId,
+        //   error: normalizeAdError(error),
+        // });
       });
 
     return () => {
       isMounted = false;
-      console.log("[AdMob:banner] unmount", { instanceId });
+      // console.log("[AdMob:banner] unmount", { instanceId });
     };
   }, [instanceId]);
 
   useEffect(() => {
     if (!isMobileAdsReady || hasLoaded || hasFailed) return;
 
-    console.log("[AdMob:banner] load requested", {
-      instanceId,
-      unitId: BANNER_AD_UNIT_ID,
-      size: BannerAdSize.BANNER,
-    });
+    // console.log("[AdMob:banner] load requested", {
+    //   instanceId,
+    //   unitId: BANNER_AD_UNIT_ID,
+    //   size: BannerAdSize.BANNER,
+    // });
 
     const timeout = setTimeout(() => {
       setHasFailed(true);
-      console.warn("[AdMob:banner] skipped: did not load within timeout", {
-        instanceId,
-        timeoutMs: 8000,
-      });
+      // console.warn("[AdMob:banner] skipped: did not load within timeout", {
+      //   instanceId,
+      //   timeoutMs: 8000,
+      // });
     }, 8000);
 
     return () => clearTimeout(timeout);
   }, [hasFailed, hasLoaded, instanceId, isMobileAdsReady]);
 
   if (Platform.OS === "web" || !HAS_BANNER_AD_UNIT_ID) {
-    console.warn("[AdMob:banner] skipped before render", {
-      instanceId,
-      platform: Platform.OS,
-      hasUnitId: HAS_BANNER_AD_UNIT_ID,
-      reason: Platform.OS === "web" ? "web-platform" : "missing-unit-id",
-    });
+    // console.warn("[AdMob:banner] skipped before render", {
+    //   instanceId,
+    //   platform: Platform.OS,
+    //   hasUnitId: HAS_BANNER_AD_UNIT_ID,
+    //   reason: Platform.OS === "web" ? "web-platform" : "missing-unit-id",
+    // });
     return null;
   }
 
@@ -126,22 +126,22 @@ export default function NewsBannerAd() {
         }}
         onAdLoaded={(event) => {
           setHasLoaded(true);
-          console.log("[AdMob:banner] loaded", {
-            instanceId,
-            unitId: BANNER_AD_UNIT_ID,
-            size: BannerAdSize.BANNER,
-            event,
-          });
+          // console.log("[AdMob:banner] loaded", {
+          //   instanceId,
+          //   unitId: BANNER_AD_UNIT_ID,
+          //   size: BannerAdSize.BANNER,
+          //   event,
+          // });
         }}
         onAdFailedToLoad={(error) => {
           setHasFailed(true);
-          console.warn("[AdMob:banner] failed to load", {
-            instanceId,
-            unitId: BANNER_AD_UNIT_ID,
-            size: BannerAdSize.BANNER,
-            isUsingTestUnit: IS_USING_TEST_BANNER_AD_UNIT_ID,
-            error: normalizeAdError(error),
-          });
+          // console.warn("[AdMob:banner] failed to load", {
+          //   instanceId,
+          //   unitId: BANNER_AD_UNIT_ID,
+          //   size: BannerAdSize.BANNER,
+          //   isUsingTestUnit: IS_USING_TEST_BANNER_AD_UNIT_ID,
+          //   error: normalizeAdError(error),
+          // });
         }}
       />
     </View>

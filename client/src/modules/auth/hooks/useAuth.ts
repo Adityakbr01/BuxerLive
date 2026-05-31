@@ -12,9 +12,7 @@ export function useAuthNavigation() {
 
     const inAuthGroup = pathname.startsWith("/(auth)") || pathname === "/login";
 
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace("/(auth)/login" as any);
-    } else if (isAuthenticated && inAuthGroup) {
+    if (isAuthenticated && inAuthGroup) {
       router.replace("/(tabs)" as any);
     }
   }, [isAuthenticated, isLoading, pathname, router]);

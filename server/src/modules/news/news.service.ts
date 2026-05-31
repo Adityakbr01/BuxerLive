@@ -5,6 +5,7 @@ import News from './news.model'
 import User from '@/modules/user/user.model'
 import { CoinTransaction } from '@/modules/wallet/wallet.model'
 import * as newsDao from './news.dao'
+import * as interactionsService from '@/modules/interactions/interactions.service'
 import { checkAndAwardBadges } from '@/modules/badges/badges.service'
 
 export async function getNews(query: {
@@ -65,7 +66,18 @@ export async function getByTag(tag: string, page?: number, limit?: number) {
   return newsDao.findByTag(tag, page, limit)
 }
 
-export async function createNews(data: Record<string, unknown>) {
+export async function createNews(data: Record<string, unknown>, userId?: string) {
+  if (userId) {
+    const user = await User.findById(userId).select('name')
+    delete data.reporterName
+    delete data.reporterNameHindi
+    if (user?.name) data.reporterName = user.name
+    data.submittedBy = userId
+  }
+  if (data.subCategory) {
+    data.subcategory = data.subCategory
+    delete data.subCategory
+  }
   return newsDao.create(data)
 }
 
@@ -110,7 +122,11 @@ export async function trackView(newsId: string, userId: string) {
     await User.findByIdAndUpdate(userId, { $inc: { 'stats.totalNewsRead': 1 } })
   }
 
-  await newsDao.incrementView(newsId)
+  const isUnique = await interactionsService.isUniqueView(userId, 'news', newsId)
+  const viewUpdate: Record<string, unknown> = { views: 1 }
+  if (isUnique) viewUpdate.uniqueViews = 1
+  await News.findByIdAndUpdate(newsId, { $inc: viewUpdate })
+
   await User.findByIdAndUpdate(userId, {
     $push: { readHistory: { $each: [{ news: newsId, readAt: new Date() }], $slice: -200 } },
     $addToSet: { 'stats.categoriesRead': news.category },
@@ -124,12 +140,14 @@ export async function trackView(newsId: string, userId: string) {
   const trendScore = news.views + 1 + news.likes * 2 + news.shares * 3 + news.comments * 4
   await newsDao.setTrending(newsId, trendScore)
 
-  return { coinsEarned: totalCoinsEarned, dailyLimitReached: !canAward, totalReads: user.stats.totalNewsRead + 1 }
+  return { coinsEarned: totalCoinsEarned, dailyLimitReached: !canAward, totalReads: user.stats.totalNewsRead + 1, isUniqueView: isUnique }
 }
 
 export async function trackShare(newsId: string, userId: string) {
   const news = await newsDao.findById(newsId)
   if (!news) throw new ApiError({ statusCode: 404, message: 'News not found' })
+
+  await interactionsService.trackShare(userId, 'news', newsId)
 
   await CoinTransaction.create({
     userId, type: 'earned', amount: ENV.COIN_SHARE_REWARD,
@@ -152,34 +170,32 @@ export async function toggleLike(newsId: string, userId: string) {
   const news = await newsDao.findById(newsId)
   if (!news) throw new ApiError({ statusCode: 404, message: 'News not found' })
 
-  const user = await User.findById(userId)
-  if (!user) throw new ApiError({ statusCode: 404, message: 'User not found' })
+  const { liked } = await interactionsService.toggleLike(userId, 'news', newsId)
 
-  const alreadyLiked = user.likedNews?.some((id) => id.toString() === newsId)
-  const likeDelta = alreadyLiked ? -1 : 1
-
-  await News.findByIdAndUpdate(newsId, { $inc: { likes: likeDelta } })
-  if (alreadyLiked) {
-    await User.findByIdAndUpdate(userId, { $pull: { likedNews: newsId } })
+  if (liked) {
+    await News.findByIdAndUpdate(newsId, {
+      $inc: { likes: 1 },
+      $push: { likedBy: { $each: [userId], $position: 0, $slice: 20 } },
+    })
+    await User.findByIdAndUpdate(userId, { $inc: { 'stats.totalLikes': 1 } })
   } else {
-    await User.findByIdAndUpdate(userId, { $addToSet: { likedNews: newsId }, $inc: { 'stats.totalLikes': 1 } })
+    await News.findByIdAndUpdate(newsId, {
+      $inc: { likes: -1 },
+      $pull: { likedBy: userId },
+    })
   }
 
-  return { liked: !alreadyLiked }
+  return { liked }
 }
 
 export async function toggleSave(newsId: string, userId: string) {
-  const user = await User.findById(userId)
-  if (!user) throw new ApiError({ statusCode: 404, message: 'User not found' })
+  const news = await newsDao.findById(newsId)
+  if (!news) throw new ApiError({ statusCode: 404, message: 'News not found' })
 
-  const alreadySaved = user.savedNews?.some((id) => id.toString() === newsId)
-  if (alreadySaved) {
-    await User.findByIdAndUpdate(userId, { $pull: { savedNews: newsId } })
-  } else {
-    await User.findByIdAndUpdate(userId, { $addToSet: { savedNews: newsId } })
-  }
+  const { saved } = await interactionsService.toggleSave(userId, 'news', newsId)
+  await News.findByIdAndUpdate(newsId, { $inc: { saves: saved ? 1 : -1 } })
 
-  return { saved: !alreadySaved }
+  return { saved }
 }
 
 export async function togglePublish(id: string) {

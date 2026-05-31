@@ -12,6 +12,7 @@ router.get('/submission/:id', authMiddleware, citizenController.getDetails)
 
 // Admin paths
 adminRouter.get('/pending', authMiddleware, adminMiddleware, citizenController.adminGetPending)
+adminRouter.get('/submission/:id', authMiddleware, adminMiddleware, citizenController.adminGetDetails)
 adminRouter.put('/submission/:id/review', authMiddleware, adminMiddleware, citizenController.adminReview)
 
 export { adminRouter }

@@ -10,7 +10,8 @@ export interface INews extends Document {
   location: { district: string; area?: string; coordinates?: { lat: number; lng: number } }
   reporter?: mongoose.Types.ObjectId; reporterName?: string; submittedBy?: mongoose.Types.ObjectId
   isBreaking: boolean; isFeatured: boolean; isPublished: boolean; isVerified: boolean; isTrending: boolean; isSponsored: boolean; isLiveBlog: boolean
-  views: number; uniqueViews: number; shares: number; likes: number; saves: number; comments: number; readTime?: number; trendScore: number; coinsOnRead: number
+  views: number; uniqueViews: number; shares: number; likes: number; saves: number; comments: number
+  likedBy: mongoose.Types.ObjectId[]; readTime?: number; trendScore: number; coinsOnRead: number
   metaTitle?: string; metaDescription?: string
   aiSummary?: string; aiCategory?: string; aiTags: string[]; aiScore?: number; fakeScore?: number
   publishedAt?: Date; scheduledAt?: Date; expiresAt?: Date
@@ -34,6 +35,7 @@ const NewsSchema = new Schema<INews>(
     views: { type: Number, default: 0 }, uniqueViews: { type: Number, default: 0 },
     shares: { type: Number, default: 0 }, likes: { type: Number, default: 0 },
     saves: { type: Number, default: 0 }, comments: { type: Number, default: 0 },
+    likedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     readTime: Number, trendScore: { type: Number, default: 0 }, coinsOnRead: { type: Number, default: 2 },
     metaTitle: String, metaDescription: String,
     aiSummary: String, aiCategory: String, aiTags: [String], aiScore: Number, fakeScore: { type: Number, min: 0, max: 100 },

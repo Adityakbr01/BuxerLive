@@ -40,6 +40,8 @@ export interface LiveBlogUpdate {
 export interface NewsItem {
   _id: string
   title: string
+  isLiked?: boolean
+  isSaved?: boolean
   titleHindi?: string
   slug: string
   summary?: string

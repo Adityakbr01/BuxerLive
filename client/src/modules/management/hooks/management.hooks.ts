@@ -16,6 +16,14 @@ export function useCitizenPending() {
   });
 }
 
+export function useCitizenDetail(id: string) {
+  return useQuery({
+    queryKey: ["admin-citizen-detail", id],
+    queryFn: () => managementApi.getCitizenDetail(id),
+    enabled: !!id,
+  });
+}
+
 export function useAdminUsers(search: string) {
   return useQuery({
     queryKey: ["admin-users", search],
@@ -120,6 +128,23 @@ export function useDeletePoll() {
     onSuccess: () => {
       Alert.alert("Success", "Poll deleted successfully");
       queryClient.invalidateQueries({ queryKey: ["admin-polls"] });
+      queryClient.invalidateQueries({ queryKey: ["polls", "active"] });
+    },
+  });
+}
+
+export function useTogglePollActive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      managementApi.updatePoll(id, { isActive }),
+    onSuccess: (res: any) => {
+      Alert.alert("Success", res?.message || "Poll status updated");
+      queryClient.invalidateQueries({ queryKey: ["admin-polls"] });
+      queryClient.invalidateQueries({ queryKey: ["polls", "active"] });
+    },
+    onError: (err: any) => {
+      Alert.alert("Error", err.response?.data?.message || err.message || "Failed to update poll");
     },
   });
 }

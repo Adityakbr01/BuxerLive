@@ -14,7 +14,7 @@ export default function AuthLayout() {
     router.replace("/(tabs)" as any);
   }, [isAuthenticated, isLoading, router]);
 
-  if (isLoading || isAuthenticated) {
+  if (isLoading) {
     return <LaunchScreen />;
   }
 

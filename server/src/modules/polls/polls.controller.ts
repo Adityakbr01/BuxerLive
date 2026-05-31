@@ -34,6 +34,18 @@ export const vote = asyncHandler(async (req: Request, res: Response) => {
 
 // Admin endpoints
 
+export const getPoll = asyncHandler(async (req: Request, res: Response) => {
+  const id = p(req.params, 'id')
+  const poll = await pollsService.getPollById(id)
+  return ApiResponse.success(res, { data: poll })
+})
+
+export const update = asyncHandler(async (req: Request, res: Response) => {
+  const id = p(req.params, 'id')
+  const poll = await pollsService.updatePoll(id, req.body)
+  return ApiResponse.success(res, { data: poll, message: 'Poll updated successfully' })
+})
+
 export const create = asyncHandler(async (req: Request, res: Response) => {
   const userId = (req as any).user.userId
   const poll = await pollsService.createPoll({

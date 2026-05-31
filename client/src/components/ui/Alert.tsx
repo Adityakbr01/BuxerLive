@@ -126,7 +126,10 @@ export function AlertModal({
             {defaultActions.map((action, index) => (
               <View
                 key={index}
-                style={{ flexDirection: isHorizontal ? "row" : "column" }}
+                style={[
+                  { flexDirection: isHorizontal ? "row" : "column" },
+                  isHorizontal && { flex: 1 },
+                ]}
               >
                 {index > 0 && (
                   <View

@@ -1,8 +1,36 @@
-import { useQuery, useMutation, useQueryClient, infiniteQueryOptions } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import api from '@/lib/api'
 import type { NewsItem, PaginatedResponse, ViewResult, ShareResult, LikeResult, SaveResult, NewsCategory } from '../utils/types'
 
 const BASE = '/news'
+
+function updateMatchingCache(
+  queryClient: ReturnType<typeof useQueryClient>,
+  newsId: string,
+  updater: (item: NewsItem) => NewsItem,
+) {
+  queryClient.setQueriesData({ queryKey: ['news'] }, (old: unknown) => {
+    if (!old) return old
+    if (Array.isArray(old)) {
+      return old.map((item: unknown) => {
+        const n = item as NewsItem
+        return n._id === newsId ? updater(n) : n
+      })
+    }
+    const item = old as NewsItem
+    if (item._id === newsId) return updater(item)
+    const paginated = old as PaginatedResponse<NewsItem>
+    if (paginated.items) {
+      return {
+        ...paginated,
+        items: paginated.items.map((i) =>
+          i._id === newsId ? updater(i) : i,
+        ),
+      }
+    }
+    return old
+  })
+}
 
 export function useNewsFeedQuery() {
   return useQuery({
@@ -59,7 +87,6 @@ export function useNewsByCategoryQuery(category: NewsCategory | null) {
   })
 }
 
-
 export function useNewsBySlugQuery(slug: string) {
   return useQuery({
     queryKey: ['news', 'slug', slug],
@@ -89,8 +116,26 @@ export function useViewNewsMutation() {
       const { data } = await api.post(`${BASE}/${newsId}/view`)
       return (data.data ?? data) as ViewResult
     },
-    onSuccess: (_result, newsId) => {
-      queryClient.invalidateQueries({ queryKey: ['news', 'slug', newsId] })
+    onMutate: async (newsId) => {
+      await queryClient.cancelQueries({ queryKey: ['news'] })
+      const previous = queryClient.getQueriesData<unknown>({ queryKey: ['news'] })
+
+      updateMatchingCache(queryClient, newsId, (item) => ({
+        ...item,
+        views: item.views + 1,
+      }))
+
+      return { previous }
+    },
+    onError: (_err, _newsId, context) => {
+      if (context?.previous) {
+        for (const [key, data] of context.previous) {
+          queryClient.setQueryData(key, data)
+        }
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['news'] })
     },
   })
 }
@@ -102,8 +147,27 @@ export function useLikeNewsMutation() {
       const { data } = await api.post(`${BASE}/${newsId}/like`)
       return (data.data ?? data) as LikeResult
     },
-    onSuccess: (_result, newsId) => {
-      queryClient.invalidateQueries({ queryKey: ['news', 'slug', newsId] })
+    onMutate: async (newsId) => {
+      await queryClient.cancelQueries({ queryKey: ['news'] })
+      const previous = queryClient.getQueriesData<unknown>({ queryKey: ['news'] })
+
+      updateMatchingCache(queryClient, newsId, (item) => {
+        const newLiked = !item.isLiked
+        return {
+          ...item,
+          isLiked: newLiked,
+          likes: item.likes + (newLiked ? 1 : -1),
+        }
+      })
+
+      return { previous }
+    },
+    onError: (_err, _newsId, context) => {
+      if (context?.previous) {
+        for (const [key, data] of context.previous) {
+          queryClient.setQueryData(key, data)
+        }
+      }
     },
   })
 }
@@ -115,17 +179,55 @@ export function useSaveNewsMutation() {
       const { data } = await api.post(`${BASE}/${newsId}/save`)
       return (data.data ?? data) as SaveResult
     },
-    onSuccess: (_result, newsId) => {
-      queryClient.invalidateQueries({ queryKey: ['news', 'slug', newsId] })
+    onMutate: async (newsId) => {
+      await queryClient.cancelQueries({ queryKey: ['news'] })
+      const previous = queryClient.getQueriesData<unknown>({ queryKey: ['news'] })
+
+      updateMatchingCache(queryClient, newsId, (item) => {
+        const newSaved = !item.isSaved
+        return {
+          ...item,
+          isSaved: newSaved,
+          saves: item.saves + (newSaved ? 1 : -1),
+        }
+      })
+
+      return { previous }
+    },
+    onError: (_err, _newsId, context) => {
+      if (context?.previous) {
+        for (const [key, data] of context.previous) {
+          queryClient.setQueryData(key, data)
+        }
+      }
     },
   })
 }
 
 export function useShareNewsMutation() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (newsId: string) => {
       const { data } = await api.post(`${BASE}/${newsId}/share`)
       return (data.data ?? data) as ShareResult
+    },
+    onMutate: async (newsId) => {
+      await queryClient.cancelQueries({ queryKey: ['news'] })
+      const previous = queryClient.getQueriesData<unknown>({ queryKey: ['news'] })
+
+      updateMatchingCache(queryClient, newsId, (item) => ({
+        ...item,
+        shares: item.shares + 1,
+      }))
+
+      return { previous }
+    },
+    onError: (_err, _newsId, context) => {
+      if (context?.previous) {
+        for (const [key, data] of context.previous) {
+          queryClient.setQueryData(key, data)
+        }
+      }
     },
   })
 }
@@ -140,4 +242,3 @@ export function useFeaturedNewsQuery() {
     staleTime: 60_000,
   })
 }
-

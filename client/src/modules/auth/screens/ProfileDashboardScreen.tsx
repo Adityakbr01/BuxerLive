@@ -15,11 +15,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import GoogleSignInButton from "../components/GoogleSignInButton";
 
 export default function ProfileDashboardScreen() {
   const theme = useTheme();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const logout = useAuthStore((s) => s.logout);
 
   const { data: profileRes, isLoading } = useQuery({
@@ -29,14 +31,18 @@ export default function ProfileDashboardScreen() {
       return res.data.data;
     },
     refetchOnWindowFocus: true,
+    enabled: isAuthenticated,
   });
 
   const activeUser = profileRes || user;
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/(auth)/login");
   };
+
+  if (!isAuthenticated) {
+    return <GuestProfileScreen theme={theme} />;
+  }
 
   if (isLoading && !activeUser) {
     return (
@@ -333,6 +339,30 @@ interface OptionRowProps {
   isLast?: boolean;
 }
 
+function GuestProfileScreen({ theme }: { theme: any }) {
+  return (
+    <View style={[styles.loadingContainer, { backgroundColor: theme.bg }]}>
+      <View style={styles.guestContent}>
+        <View style={styles.wordmarkRow}>
+          <Text style={[styles.guestWordmarkBuxar, { color: theme.text }]}>BUXAR</Text>
+          <View style={[styles.guestWordmarkAccent, { backgroundColor: theme.primary }]}>
+            <Text style={styles.guestWordmarkLive}>LIVE</Text>
+          </View>
+        </View>
+        <Text style={[styles.guestTitle, { color: theme.text }]}>
+          Profile
+        </Text>
+        <Text style={[styles.guestSubtitle, { color: theme.textSecondary }]}>
+          Login to access your profile, wallet,{'\n'}saved news and more
+        </Text>
+        <View style={styles.guestButtonWrapper}>
+          <GoogleSignInButton />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 function OptionRow({
   icon,
   title,
@@ -585,5 +615,45 @@ const styles = StyleSheet.create({
   optionSubtitle: {
     fontSize: fontSize.tiny,
     marginTop: 2,
+  },
+  guestContent: {
+    alignItems: "center",
+    paddingHorizontal: spacing[8],
+  },
+  wordmarkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  guestWordmarkBuxar: {
+    fontSize: 28,
+    fontWeight: "900",
+    letterSpacing: 2,
+  },
+  guestWordmarkAccent: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+    marginLeft: 4,
+  },
+  guestWordmarkLive: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  guestTitle: {
+    fontSize: fontSize.h3,
+    fontWeight: "bold",
+    marginTop: spacing[6],
+    marginBottom: spacing[2],
+  },
+  guestSubtitle: {
+    fontSize: fontSize.body,
+    textAlign: "center",
+    marginBottom: spacing[8],
+    lineHeight: 20,
+  },
+  guestButtonWrapper: {
+    width: "100%",
   },
 });

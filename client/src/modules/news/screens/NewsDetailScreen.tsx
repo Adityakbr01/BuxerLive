@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { View, Text, ScrollView, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { useTheme } from '@/lib/theme'
+import { useAuthStore } from '@/store/authStore'
 import { useNewsBySlugQuery, useRelatedNewsQuery, useViewNewsMutation, useLikeNewsMutation, useSaveNewsMutation, useShareNewsMutation } from '../api/news'
 import { createStyles } from '../styles/newsDetail.styles'
 import { spacing } from '@/constants/tokens'
@@ -14,6 +15,7 @@ export default function NewsDetailScreen() {
   const router = useRouter()
   const { slug } = useLocalSearchParams<{ slug: string }>()
   const tracked = useRef(false)
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   const { data: news, isLoading } = useNewsBySlugQuery(slug ?? '')
   const { data: related } = useRelatedNewsQuery(news?._id ?? '')
@@ -27,11 +29,18 @@ export default function NewsDetailScreen() {
   const commentsSheetRef = useRef<CommentsSheetRef>(null)
 
   useEffect(() => {
-    if (news?._id && !tracked.current) {
+    if (news?._id && !tracked.current && isAuthenticated) {
       tracked.current = true
       viewMutation.mutate(news._id)
     }
-  }, [news?._id])
+  }, [news?._id, isAuthenticated])
+
+  const promptLogin = () => {
+    Alert.alert("Login Required", "Please login to perform this action", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Login", onPress: () => router.push("/(auth)/login" as any) },
+    ]);
+  };
 
   useEffect(() => {
     return () => {
@@ -148,29 +157,42 @@ export default function NewsDetailScreen() {
           <View style={styles.actionRow}>
             <TouchableOpacity
               style={styles.actionButton}
-              onPress={() => likeMutation.mutate(news._id)}
+              onPress={() => {
+                if (!isAuthenticated) {
+                  promptLogin();
+                  return;
+                }
+                likeMutation.mutate(news._id);
+              }}
             >
-              <Text style={{ fontSize: 16 }}>{likeMutation.data?.liked ? '❤️' : '🤍'}</Text>
-              <Text style={[styles.actionText, likeMutation.data?.liked && styles.actionTextActive]}>
-                {news.likes + (likeMutation.data?.liked ? 1 : 0)}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.actionButton}
-              onPress={() => saveMutation.mutate(news._id)}
-            >
-              <Text style={{ fontSize: 16 }}>{saveMutation.data?.saved ? '🔖' : '🏷️'}</Text>
-              <Text style={[styles.actionText, saveMutation.data?.saved && styles.actionTextActive]}>
-                Save
+              <Text style={{ fontSize: 16 }}>{news.isLiked ? '❤️' : '🤍'}</Text>
+              <Text style={[styles.actionText, news.isLiked && styles.actionTextActive]}>
+                {news.likes}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionButton}
               onPress={() => {
-                shareMutation.mutate(news._id);
-                // Trigger native sharing
+                if (!isAuthenticated) {
+                  promptLogin();
+                  return;
+                }
+                saveMutation.mutate(news._id);
+              }}
+            >
+              <Text style={{ fontSize: 16 }}>{news.isSaved ? '🔖' : '🏷️'}</Text>
+              <Text style={[styles.actionText, news.isSaved && styles.actionTextActive]}>
+                {news.isSaved ? 'Saved' : 'Save'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.actionButton}
+              onPress={() => {
+                if (isAuthenticated) {
+                  shareMutation.mutate(news._id);
+                }
                 Alert.alert("Shared", "News shared successfully! Coins rewarded.");
               }}
             >

@@ -16,6 +16,7 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet";
 import { useTheme } from "@/lib/theme";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { Ionicons } from "@expo/vector-icons";
@@ -66,29 +67,86 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
       enabled: !!newsId,
     });
 
+    const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+    const router = useRouter();
+
+    const promptLogin = useCallback(() => {
+      Alert.alert("Login Required", "Please login to comment", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Login", onPress: () => router.push("/(auth)/login" as any) },
+      ]);
+    }, [router]);
+
     // Add comment mutation
     const addCommentMutation = useMutation({
       mutationFn: async (data: { text: string; parentId?: string }) => {
         const res = await api.post(`/comments/news/${newsId}`, data);
         return res.data;
       },
+      onMutate: async (data) => {
+        await queryClient.cancelQueries({ queryKey: ["comments", newsId] });
+        const previousComments = queryClient.getQueryData(["comments", newsId]);
+
+        const optimisticComment = {
+          _id: `optimistic-${Date.now()}`,
+          newsId,
+          userId: { _id: user?._id, name: user?.name || "You", avatar: user?.avatar },
+          parentId: data.parentId || undefined,
+          text: data.text,
+          likes: 0,
+          likedBy: [],
+          isEdited: false,
+          isDeleted: false,
+          isHidden: false,
+          reports: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          replies: [],
+        };
+
+        queryClient.setQueryData(["comments", newsId], (old: unknown) => {
+          if (!old) return [optimisticComment];
+          const arr = old as any[];
+          if (optimisticComment.parentId) {
+            return arr.map((c: any) => {
+              if (c._id === optimisticComment.parentId) {
+                return { ...c, replies: [...(c.replies || []), optimisticComment] };
+              }
+              return c;
+            });
+          }
+          return [optimisticComment, ...arr];
+        });
+
+        queryClient.setQueryData(["news", "slug"], (old: unknown) => {
+          if (!old) return old;
+          const item = old as any;
+          return { ...item, comments: (item.comments || 0) + 1 };
+        });
+
+        return { previousComments };
+      },
       onSuccess: (res) => {
         setCommentText("");
         setReplyToId(null);
         setReplyToUser(null);
         Keyboard.dismiss();
-        refetch();
-        queryClient.invalidateQueries({ queryKey: ["news", "slug"] });
-        queryClient.invalidateQueries({ queryKey: ["profile"] });
-        queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
-        
         if (res.message?.includes("reward")) {
           Alert.alert("🪙 Coins Earned!", "Aapko pehla comment karne par +3 Buxar Coins mile!");
         }
       },
-      onError: (err: any) => {
+      onError: (err: any, _data, context) => {
+        if (context?.previousComments) {
+          queryClient.setQueryData(["comments", newsId], context.previousComments);
+        }
         const msg = err.response?.data?.message || err.message || "Failed to post comment";
         Alert.alert("Error", msg);
+      },
+      onSettled: () => {
+        refetch();
+        queryClient.invalidateQueries({ queryKey: ["news", "slug"] });
+        queryClient.invalidateQueries({ queryKey: ["profile"] });
+        queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
       },
     });
 
@@ -97,7 +155,46 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
       mutationFn: async (commentId: string) => {
         await api.post(`/comments/${commentId}/like`);
       },
-      onSuccess: () => {
+      onMutate: async (commentId) => {
+        await queryClient.cancelQueries({ queryKey: ["comments", newsId] });
+        const previousComments = queryClient.getQueryData(["comments", newsId]);
+
+        const userIdStr = user?._id || "";
+        const toggleLikeOnComment = (comment: any): any => {
+          if (!comment) return comment;
+          const isLiked = Array.isArray(comment.likedBy)
+            ? comment.likedBy.some((id: any) => String(id) === String(userIdStr))
+            : false;
+          return {
+            ...comment,
+            likedBy: isLiked
+              ? comment.likedBy.filter((id: any) => String(id) !== String(userIdStr))
+              : [...(comment.likedBy || []), userIdStr],
+            likes: (comment.likes || 0) + (isLiked ? -1 : 1),
+          };
+        };
+
+        queryClient.setQueryData(["comments", newsId], (old: unknown) => {
+          if (!old) return old;
+          const arr = old as any[];
+          const updated = (c: any) => {
+            if (c._id === commentId) return toggleLikeOnComment(c);
+            if (c.replies) {
+              return { ...c, replies: c.replies.map((r: any) => r._id === commentId ? toggleLikeOnComment(r) : r) };
+            }
+            return c;
+          };
+          return arr.map(updated);
+        });
+
+        return { previousComments };
+      },
+      onError: (_err, _commentId, context) => {
+        if (context?.previousComments) {
+          queryClient.setQueryData(["comments", newsId], context.previousComments);
+        }
+      },
+      onSettled: () => {
         refetch();
       },
     });
@@ -145,7 +242,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
 
     const renderCommentItem = ({ item }: { item: any }) => {
       const activeUserId = user?._id || "";
-      const isLiked = item.likesList?.some((id: string) => String(id) === String(activeUserId));
+      const isLiked = item.likedBy?.some((id: string) => String(id) === String(activeUserId));
 
       return (
         <View style={[styles.commentBlock, { borderBottomColor: theme.border }]}>
@@ -164,7 +261,13 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
           <View style={styles.actionRow}>
             <TouchableOpacity
               style={styles.actionBtn}
-              onPress={() => likeMutation.mutate(item._id)}
+              onPress={() => {
+                if (!isAuthenticated) {
+                  promptLogin();
+                  return;
+                }
+                likeMutation.mutate(item._id);
+              }}
             >
               <Ionicons
                 name={isLiked ? "heart" : "heart-outline"}
@@ -179,6 +282,10 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
             <TouchableOpacity
               style={styles.actionBtn}
               onPress={() => {
+                if (!isAuthenticated) {
+                  promptLogin();
+                  return;
+                }
                 setReplyToId(item._id);
                 setReplyToUser(item.userId?.name || "User");
               }}
@@ -189,7 +296,13 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
 
             <TouchableOpacity
               style={styles.actionBtn}
-              onPress={() => handleReportPress(item._id)}
+              onPress={() => {
+                if (!isAuthenticated) {
+                  promptLogin();
+                  return;
+                }
+                handleReportPress(item._id);
+              }}
             >
               <Ionicons name="flag" color={theme.neutral500} size={14} />
             </TouchableOpacity>
@@ -199,7 +312,7 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
           {item.replies?.length > 0 && (
             <View style={styles.repliesList}>
               {item.replies.map((reply: any) => {
-                const isReplyLiked = reply.likesList?.some((id: string) => String(id) === String(activeUserId));
+                const isReplyLiked = reply.likedBy?.some((id: string) => String(id) === String(activeUserId));
                 return (
                   <View
                     key={reply._id}
@@ -218,7 +331,13 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
                     <View style={styles.actionRow}>
                       <TouchableOpacity
                         style={styles.actionBtn}
-                        onPress={() => likeMutation.mutate(reply._id)}
+                        onPress={() => {
+                          if (!isAuthenticated) {
+                            promptLogin();
+                            return;
+                          }
+                          likeMutation.mutate(reply._id);
+                        }}
                       >
                         <Ionicons
                           name={isReplyLiked ? "heart" : "heart-outline"}
@@ -232,7 +351,13 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
 
                       <TouchableOpacity
                         style={styles.actionBtn}
-                        onPress={() => handleReportPress(reply._id)}
+                        onPress={() => {
+                          if (!isAuthenticated) {
+                            promptLogin();
+                            return;
+                          }
+                          handleReportPress(reply._id);
+                        }}
                       >
                         <Ionicons name="flag" color={theme.neutral500} size={12} />
                       </TouchableOpacity>
@@ -313,25 +438,39 @@ export const CommentsSheet = forwardRef<CommentsSheetRef, CommentsSheetProps>(
 
           {/* Input Box */}
           <View style={[styles.inputWrapper, { borderTopColor: theme.border, backgroundColor: theme.bgCard }]}>
-            <BottomSheetTextInput
-              style={[styles.textInput, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
-              value={commentText}
-              onChangeText={setCommentText}
-              placeholder={replyToId ? `Reply likhein...` : `Apni tippani likhein...`}
-              placeholderTextColor={theme.neutral500}
-              multiline
-            />
-            <TouchableOpacity
-              style={[styles.sendButton, { backgroundColor: commentText.trim() ? theme.primary : theme.neutral300 }]}
-              onPress={handleSend}
-              disabled={!commentText.trim() || addCommentMutation.isPending}
-            >
-              {addCommentMutation.isPending ? (
-                <ActivityIndicator color="#FFF" size="small" />
-              ) : (
-                <Ionicons name="arrow-up" color="#FFF" size={20} />
-              )}
-            </TouchableOpacity>
+            {isAuthenticated ? (
+              <>
+                <BottomSheetTextInput
+                  style={[styles.textInput, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
+                  value={commentText}
+                  onChangeText={setCommentText}
+                  placeholder={replyToId ? `Reply likhein...` : `Apni tippani likhein...`}
+                  placeholderTextColor={theme.neutral500}
+                  multiline
+                />
+                <TouchableOpacity
+                  style={[styles.sendButton, { backgroundColor: commentText.trim() ? theme.primary : theme.neutral300 }]}
+                  onPress={handleSend}
+                  disabled={!commentText.trim() || addCommentMutation.isPending}
+                >
+                  {addCommentMutation.isPending ? (
+                    <ActivityIndicator color="#FFF" size="small" />
+                  ) : (
+                    <Ionicons name="arrow-up" color="#FFF" size={20} />
+                  )}
+                </TouchableOpacity>
+              </>
+            ) : (
+              <TouchableOpacity
+                style={[styles.loginToComment, { borderColor: theme.primary }]}
+                onPress={promptLogin}
+              >
+                <Ionicons name="log-in" color={theme.primary} size={16} />
+                <Text style={[styles.loginToCommentText, { color: theme.primary }]}>
+                  Login to comment
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </BottomSheet>
@@ -449,6 +588,20 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
+  },
+  loginToComment: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: 10,
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+  },
+  loginToCommentText: {
+    fontSize: fontSize.body,
+    fontWeight: "600",
   },
   loading: {
     marginTop: 40,

@@ -11,7 +11,7 @@ export default function Index() {
   useEffect(() => {
     if (isLoading) return;
 
-    router.replace((isAuthenticated ? "/(tabs)" : "/(auth)/login") as any);
+    router.replace("/(tabs)" as any);
   }, [isAuthenticated, isLoading, router]);
 
   return <LaunchScreen />;

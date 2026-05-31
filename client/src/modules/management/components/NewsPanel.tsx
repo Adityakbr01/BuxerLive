@@ -1,17 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  TextInput,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/lib/theme";
-import { Alert } from "react-native";
 import { Toggle } from "@/components/ui/Toggle";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { mStyles } from "../styles/management.styles";
 import {
   useAdminNews,
@@ -35,6 +34,8 @@ export default function NewsPanel({ search, onSearchChange }: NewsPanelProps) {
   const toggleBreaking = useToggleBreaking();
   const toggleFeatured = useToggleFeatured();
   const deleteNews = useDeleteNews();
+
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const renderItem = ({ item }: { item: any }) => (
     <View style={[mStyles.card, { backgroundColor: theme.bgCard, borderColor: theme.border }]}>
@@ -73,12 +74,7 @@ export default function NewsPanel({ search, onSearchChange }: NewsPanelProps) {
           <Text style={{ color: theme.primary, fontWeight: "600", fontSize: 12 }}>Edit (बदलें)</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => {
-            Alert.alert("Delete", "Are you sure you want to delete this news article?", [
-              { text: "Cancel", style: "cancel" },
-              { text: "Delete", style: "destructive", onPress: () => deleteNews.mutate(item._id) },
-            ]);
-          }}
+          onPress={() => setDeleteId(item._id)}
           style={[mStyles.actionBtnText, { borderColor: theme.border }]}
         >
           <Ionicons name="trash" color={theme.error} size={16} />
@@ -92,12 +88,27 @@ export default function NewsPanel({ search, onSearchChange }: NewsPanelProps) {
   }
 
   return (
-    <FlatList
-      data={newsList}
-      renderItem={renderItem}
-      keyExtractor={(item) => item._id}
-      contentContainerStyle={mStyles.listContent}
-      ListEmptyComponent={<EmptyList text="No news articles found." theme={theme} />}
-    />
+    <>
+      <FlatList
+        data={newsList}
+        renderItem={renderItem}
+        keyExtractor={(item) => item._id}
+        contentContainerStyle={mStyles.listContent}
+        ListEmptyComponent={<EmptyList text="No news articles found." theme={theme} />}
+      />
+
+      <ConfirmDialog
+        visible={!!deleteId}
+        title="Delete News Article"
+        message="Are you sure you want to permanently delete this news article? This action cannot be undone."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={() => {
+          if (deleteId) deleteNews.mutate(deleteId);
+          setDeleteId(null);
+        }}
+        onCancel={() => setDeleteId(null)}
+      />
+    </>
   );
 }

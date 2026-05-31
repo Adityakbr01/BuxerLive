@@ -13,6 +13,11 @@ export const managementApi = {
     return res.data.data || [];
   },
 
+  getCitizenDetail: async (id: string) => {
+    const res = await api.get(`/admin/citizen/submission/${id}`);
+    return res.data.data;
+  },
+
   getUsers: async (search?: string) => {
     const res = await api.get("/admin/users", {
       params: { search: search || undefined },
@@ -64,6 +69,11 @@ export const managementApi = {
 
   deletePoll: async (id: string) => {
     await api.delete(`/admin/polls/${id}`);
+  },
+
+  updatePoll: async (id: string, data: any) => {
+    const res = await api.put(`/admin/polls/${id}`, data);
+    return res.data;
   },
 
   handlePayout: async (id: string, action: "approve" | "reject") => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -36,7 +37,9 @@ interface PollCardProps {
 
 export default function PollCard({ poll }: PollCardProps) {
   const theme = useTheme();
+  const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const setUser = useAuthStore((s) => s.setUser);
   const queryClient = useQueryClient();
 
@@ -80,14 +83,14 @@ export default function PollCard({ poll }: PollCardProps) {
           ...user,
           wallet: {
             ...user.wallet,
-            coins: user.wallet.coins + poll.coinsReward,
+            coins: user.wallet.coins + (poll.coinsReward ?? 1),
           },
         });
       }
       // Let the user know
       Alert.alert(
         '🏆 धन्यवाद / Thank You!',
-        `आपके मत के लिए धन्यवाद! आपको 🪙 +${poll.coinsReward} कॉइन मिला।\nThanks for voting! You earned 🪙 +${poll.coinsReward} coin.`,
+        `आपके मत के लिए धन्यवाद! आपको 🪙 +${poll.coinsReward ?? 1} कॉइन मिला।\nThanks for voting! You earned 🪙 +${poll.coinsReward ?? 1} coin.`,
         [{ text: 'OK' }]
       );
       queryClient.invalidateQueries({ queryKey: ["polls", "active"] });
@@ -105,6 +108,14 @@ export default function PollCard({ poll }: PollCardProps) {
 
   const handleVote = (optionIndex: number) => {
     if (hasVoted) return;
+
+    if (!isAuthenticated) {
+      Alert.alert("Login Required", "Please login to vote on polls", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Login", onPress: () => router.push("/(auth)/login" as any) },
+      ]);
+      return;
+    }
 
     setSelectedOptionIndex(optionIndex);
     setHasVoted(true);
@@ -136,7 +147,7 @@ export default function PollCard({ poll }: PollCardProps) {
           <Text style={[styles.headingHindi, { color: theme.textSecondary }]}>📊 आपका क्या मानना है?</Text>
           {!hasVoted && (
             <View style={[styles.coinRewardBadge, { backgroundColor: colors.coinGold + '20' }]}>
-              <Text style={[styles.coinRewardText, { color: colors.coinText }]}>🪙 +{poll.coinsReward} Coin</Text>
+              <Text style={[styles.coinRewardText, { color: colors.coinText }]}>🪙 +{poll.coinsReward ?? 1} Coin</Text>
             </View>
           )}
         </View>

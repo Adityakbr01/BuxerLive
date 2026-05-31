@@ -4,9 +4,11 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  StyleSheet,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/lib/theme";
+import { useAuthStore } from "@/store/authStore";
 import { Ionicons } from "@expo/vector-icons";
 import SafeScreen from "@/components/common/SafeScreen";
 import { screenStyles as s } from "../styles/citizenSubmitScreen.styles";
@@ -15,10 +17,13 @@ import { AlertModal } from "@/components/ui/Alert";
 import { useMySubmissions, useSubmitCitizenNews } from "../hooks/citizen.hooks";
 import CitizenForm from "../components/CitizenForm";
 import CitizenSubmissionList from "../components/CitizenSubmissionList";
+import GoogleSignInButton from "@/modules/auth/components/GoogleSignInButton";
+import { spacing, fontSize, radius } from "@/constants/tokens";
 
 export default function CitizenSubmitScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const imageUpload = useImageUpload();
 
   const [title, setTitle] = useState("");
@@ -86,6 +91,38 @@ export default function CitizenSubmitScreen() {
     });
   };
 
+  if (!isAuthenticated) {
+    return (
+      <SafeScreen style={{ flex: 1, backgroundColor: theme.bg }}>
+        <View style={[s.header, { borderBottomColor: theme.border }]}>
+          <TouchableOpacity onPress={() => router.back()} style={s.backButton}>
+            <Ionicons name="arrow-back" color={theme.text} size={24} />
+          </TouchableOpacity>
+          <Text style={[s.headerTitle, { color: theme.text }]}>
+            Khabar Bhejo (Citizen Journalism)
+          </Text>
+          <View style={{ width: 40 }} />
+        </View>
+        <View style={[styles.guestContainer, { backgroundColor: theme.bg }]}>
+          <View style={styles.guestContent}>
+            <View style={styles.iconWrap}>
+              <Text style={styles.lockIcon}>🔒</Text>
+            </View>
+            <Text style={[styles.guestTitle, { color: theme.text }]}>
+              Login Required
+            </Text>
+            <Text style={[styles.guestSubtitle, { color: theme.textSecondary }]}>
+              Please login to submit citizen news and earn rewards
+            </Text>
+            <View style={styles.guestButtonWrapper}>
+              <GoogleSignInButton />
+            </View>
+          </View>
+        </View>
+      </SafeScreen>
+    );
+  }
+
   return (
     <SafeScreen style={{ flex: 1, backgroundColor: theme.bg }}>
       <View style={[s.header, { borderBottomColor: theme.border }]}>
@@ -148,4 +185,40 @@ export default function CitizenSubmitScreen() {
   );
 }
 
-
+const styles = StyleSheet.create({
+  guestContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  guestContent: {
+    alignItems: "center",
+    paddingHorizontal: spacing[8],
+  },
+  iconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "rgba(0,0,0,0.05)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing[4],
+  },
+  lockIcon: {
+    fontSize: 32,
+  },
+  guestTitle: {
+    fontSize: fontSize.h3,
+    fontWeight: "bold",
+    marginBottom: spacing[2],
+  },
+  guestSubtitle: {
+    fontSize: fontSize.body,
+    textAlign: "center",
+    marginBottom: spacing[6],
+    lineHeight: 20,
+  },
+  guestButtonWrapper: {
+    width: "100%",
+  },
+});

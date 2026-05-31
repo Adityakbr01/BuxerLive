@@ -1,14 +1,10 @@
 import React from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
+  View, Text, TextInput, TouchableOpacity, ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/lib/theme";
-import { Alert } from "react-native";
+import { Toggle } from "@/components/ui/Toggle";
 import { pStyles } from "../styles/managePoll.styles";
 
 interface PollOptionInput {
@@ -17,12 +13,17 @@ interface PollOptionInput {
 }
 
 interface PollFormProps {
+  isEditMode: boolean;
   question: string;
   setQuestion: (v: string) => void;
   questionHindi: string;
   setQuestionHindi: (v: string) => void;
   expiryDays: string;
   setExpiryDays: (v: string) => void;
+  coinsReward: string;
+  setCoinsReward: (v: string) => void;
+  isActive: boolean;
+  setIsActive: (v: boolean) => void;
   options: PollOptionInput[];
   addOption: () => void;
   removeOption: (index: number) => void;
@@ -32,8 +33,9 @@ interface PollFormProps {
 }
 
 export default function PollForm({
-  question, setQuestion, questionHindi, setQuestionHindi,
-  expiryDays, setExpiryDays, options, addOption, removeOption,
+  isEditMode, question, setQuestion, questionHindi, setQuestionHindi,
+  expiryDays, setExpiryDays, coinsReward, setCoinsReward,
+  isActive, setIsActive, options, addOption, removeOption,
   updateOption, onSubmit, isPending,
 }: PollFormProps) {
   const theme = useTheme();
@@ -62,17 +64,40 @@ export default function PollForm({
         />
       </View>
 
-      <View style={pStyles.inputField}>
-        <Text style={[pStyles.label, { color: theme.text }]}>Active Duration (in days)</Text>
-        <TextInput
-          style={[pStyles.input, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
-          value={expiryDays}
-          onChangeText={setExpiryDays}
-          placeholder="3"
-          keyboardType="number-pad"
-          placeholderTextColor={theme.neutral500}
-        />
+      <View style={pStyles.inputRow}>
+        <View style={pStyles.halfField}>
+          <Text style={[pStyles.label, { color: theme.text }]}>Active Duration (in days)</Text>
+          <TextInput
+            style={[pStyles.input, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
+            value={expiryDays}
+            onChangeText={setExpiryDays}
+            placeholder="3"
+            keyboardType="number-pad"
+            placeholderTextColor={theme.neutral500}
+          />
+        </View>
+        <View style={pStyles.halfField}>
+          <Text style={[pStyles.label, { color: theme.text }]}>🪙 Coin Reward per Vote</Text>
+          <TextInput
+            style={[pStyles.input, { borderColor: theme.border, color: theme.text, backgroundColor: theme.bgSurface }]}
+            value={coinsReward}
+            onChangeText={setCoinsReward}
+            placeholder="1"
+            keyboardType="number-pad"
+            placeholderTextColor={theme.neutral500}
+          />
+        </View>
       </View>
+
+      {isEditMode && (
+        <View style={[pStyles.toggleRow, { borderColor: theme.border }]}>
+          <Text style={[pStyles.label, { color: theme.text, marginBottom: 0 }]}>Active Status</Text>
+          <Toggle
+            value={isActive}
+            onValueChange={setIsActive}
+          />
+        </View>
+      )}
 
       <View style={pStyles.optionsHeader}>
         <Text style={[pStyles.label, { color: theme.text, marginBottom: 0 }]}>Poll Options *</Text>
@@ -117,7 +142,9 @@ export default function PollForm({
         {isPending ? (
           <ActivityIndicator color="#FFF" />
         ) : (
-          <Text style={pStyles.createBtnText}>Create Poll (पोल प्रकाशित करें)</Text>
+          <Text style={pStyles.createBtnText}>
+            {isEditMode ? "Update Poll (पोल अपडेट करें)" : "Create Poll (पोल प्रकाशित करें)"}
+          </Text>
         )}
       </TouchableOpacity>
     </View>

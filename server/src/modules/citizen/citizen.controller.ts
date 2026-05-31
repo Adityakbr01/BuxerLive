@@ -41,3 +41,10 @@ export const adminReview = asyncHandler(async (req: Request, res: Response) => {
   const result = await citizenService.reviewSubmission(id, adminId, status, reviewNote)
   return ApiResponse.success(res, { data: result, message: `Submission reviewed successfully: ${status}` })
 })
+
+export const adminGetDetails = asyncHandler(async (req: Request, res: Response) => {
+  const id = p(req.params, 'id')
+  const detail = await citizenService.getSubmissionDetailsForAdmin(id)
+  return ApiResponse.success(res, { data: detail })
+})
+

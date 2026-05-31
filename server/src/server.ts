@@ -3,7 +3,7 @@ import ENV from './configs/ENV'
 import mongoose from 'mongoose'
 import { logger } from '@/utils/logger'
 import { seedBadges } from '@/modules/badges/badges.service'
-import { seedNewsAndPolls } from '@/configs/seedData'
+// import { seedNewsAndPolls } from '@/configs/seedData'
 import '@/jobs/scheduler'
 
 const LOCAL_URI = 'mongodb://127.0.0.1:27017/BuxerLive'
@@ -32,17 +32,18 @@ async function main() {
     await mongoose.syncIndexes()
     logger.info('MongoDB indexes synced')
   } catch (err) {
-    logger.warn('Index sync failed (may be due to duplicates), skipping...', { err: String(err) })
+    logger.warn('Index sync failed (may be due to duplicates), skipping...', {
+      err: String(err),
+    })
   }
 
   // Seed badge catalog
   await seedBadges()
 
   // Seed news and polls catalog
-  await seedNewsAndPolls()
+  // await seedNewsAndPolls()
 
   app.listen(ENV.PORT, () => {
-
     logger.info(`Server running on port ${ENV.PORT}`)
   })
 }

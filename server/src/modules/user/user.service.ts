@@ -3,6 +3,8 @@ import { CoinTransaction } from '@/modules/wallet/wallet.model'
 import { checkAndAwardBadges } from '@/modules/badges/badges.service'
 import { ApiError } from '@/utils/ApiError'
 import { invalidateCachedAuthProfile } from '@/modules/auth/auth.cache'
+import Interaction from '@/modules/interactions/interactions.model'
+import News from '@/modules/news/news.model'
 
 /**
  * Updates streak and login metrics when user fetches profile
@@ -184,8 +186,13 @@ export async function updateFcmToken(userId: string, fcmToken: string) {
  * Gets bookmarked news
  */
 export async function getSavedNews(userId: string) {
-  const user = await User.findById(userId).populate('savedNews')
-  return user?.savedNews || []
+  const saved = await Interaction.find({ userId, targetType: 'news', type: 'save' })
+    .sort({ createdAt: -1 })
+    .lean()
+  const newsIds = saved.map((s) => s.targetId)
+  if (newsIds.length === 0) return []
+  const items = await News.find({ _id: { $in: newsIds } }).lean()
+  return newsIds.map((id) => items.find((n) => String(n._id) === String(id))).filter(Boolean)
 }
 
 /**

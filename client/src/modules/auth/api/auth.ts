@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
-import { signOutGoogle } from '../utils/oauth'
+import { signOutGoogle } from '../utils/oauth-utils'
 
 export function useGoogleLoginMutation() {
   const login = useAuthStore((s) => s.login)
